@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-
+import 'package:go_router/go_router.dart';
 class LanguageOption {
 final String flag;
 final String name;
@@ -66,7 +66,9 @@ _selectedIndex = index;
 });
 }
 void _onContinuePressed() {
-if (_selectedIndex == null) return;
+  if (_selectedIndex == null) return;
+
+  context.go('/onboarding');
 }
 @override
 Widget build(BuildContext context) {
