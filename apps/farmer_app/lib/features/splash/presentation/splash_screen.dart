@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -26,7 +28,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xffF8FAFC),
+      backgroundColor: AppColors.background,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -41,12 +43,10 @@ class _SplashScreenState extends State<SplashScreen> {
 
             const SizedBox(height: 25),
 
-            const Text(
+            Text(
               "KRISHIMENT",
-              style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 2,
+              style: AppTextStyles.displayLarge.copyWith(
+              letterSpacing: 2,
               ),
             ),
 
@@ -54,16 +54,15 @@ class _SplashScreenState extends State<SplashScreen> {
 
             Text(
               "Connecting Farms, Empowering Lives",
-              style: TextStyle(
-                color: Colors.grey.shade700,
-                fontSize: 15,
+              style: AppTextStyles.bodyMedium.copyWith(
+              color: AppColors.textSecondary,
               ),
             ),
 
             const SizedBox(height: 40),
 
             const CircularProgressIndicator(
-              color: Color(0xff2E7D32),
+              color: AppColors.primary,
             ),
           ],
         ),

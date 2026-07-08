@@ -3,8 +3,12 @@ import 'package:go_router/go_router.dart';
 import '../features/splash/presentation/splash_screen.dart';
 import '../features/language/presentation/language_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
+import '../features/auth/presentation/login_screen.dart';
+import '../features/auth/presentation/otp_screen.dart';
 
 class AppRouter {
+  AppRouter._();
+
   static final router = GoRouter(
     initialLocation: '/',
     routes: [
@@ -17,12 +21,16 @@ class AppRouter {
         builder: (context, state) => const LanguageScreen(),
       ),
       GoRoute(
-        path: '/language',
-        builder: (context, state) => const LanguageScreen(),
-      ),
-      GoRoute(
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: '/otp',
+        builder: (context, state) => const OtpScreen(),
       ),
     ],
   );
