@@ -15,6 +15,10 @@ class AppRouter {
         path: '/language',
         builder: (context, state) => const LanguageScreen(),
       ),
+      GoRoute(
+        path: '/language',
+        builder: (context, state) => const LanguageScreen(),
+      ),
     ],
   );
 }

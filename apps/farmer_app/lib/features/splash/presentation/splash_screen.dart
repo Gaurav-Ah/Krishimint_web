@@ -19,7 +19,7 @@ class _SplashScreenState extends State<SplashScreen> {
       if (mounted) {
         context.go('/language');
       }
-      // TODO: Navigate to Language Screen
+      
     });
   }
 
