@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import '../features/splash/presentation/splash_screen.dart';
+import '../features/language/presentation/language_screen.dart';
 
 class AppRouter {
   static final router = GoRouter(
@@ -9,6 +10,10 @@ class AppRouter {
       GoRoute(
         path: '/',
         builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: '/language',
+        builder: (context, state) => const LanguageScreen(),
       ),
     ],
   );
