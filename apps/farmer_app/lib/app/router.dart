@@ -5,7 +5,7 @@ import '../features/language/presentation/language_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/otp_screen.dart';
-
+import '../features/dashboard/presentation/dashboard_screen.dart';
 class AppRouter {
   AppRouter._();
 
@@ -31,6 +31,10 @@ class AppRouter {
       GoRoute(
         path: '/otp',
         builder: (context, state) => const OtpScreen(),
+      ),
+      GoRoute(
+        path: '/dashboard',
+        builder: (context, state) => const DashboardScreen(),
       ),
     ],
   );
