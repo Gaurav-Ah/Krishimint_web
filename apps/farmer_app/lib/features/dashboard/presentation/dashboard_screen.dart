@@ -6,6 +6,7 @@ import 'home_screen.dart';
 import 'jobs_screen.dart';
 import 'chat_screen.dart';
 import 'profile_screen.dart';
+import 'post_job_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -18,11 +19,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
   int _currentIndex = 0;
 
   static const List<Widget> _screens = [
-    HomeScreen(),
-    JobsScreen(),
-    ChatScreen(),
-    ProfileScreen(),
-  ];
+  HomeScreen(),
+  JobsScreen(),
+  PostJobScreen(),
+  ChatScreen(),
+  ProfileScreen(),
+];
 
   void _onNavTap(int index) {
     setState(() {

@@ -13,20 +13,37 @@ class ChatScreen extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(
-            horizontalPadding,
-            20,
-            horizontalPadding,
-            12,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text('Messages', style: AppTextStyles.heading1),
-              ),
-            ],
+  padding: EdgeInsets.fromLTRB(
+    horizontalPadding,
+    20,
+    horizontalPadding,
+    12,
+  ),
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        'Messages',
+        style: AppTextStyles.heading1,
+      ),
+
+      const SizedBox(height: 16),
+
+      TextField(
+        decoration: InputDecoration(
+          hintText: 'Search chats...',
+          prefixIcon: const Icon(Icons.search),
+          filled: true,
+          fillColor: Colors.white,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(15),
+            borderSide: BorderSide.none,
           ),
         ),
+      ),
+    ],
+  ),
+),
         Expanded(
           child: ListView.separated(
             padding: EdgeInsets.symmetric(horizontal: horizontalPadding),

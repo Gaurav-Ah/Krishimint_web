@@ -20,27 +20,32 @@ class BottomNavBar extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   static const List<BottomNavItem> items = [
-    BottomNavItem(
-      icon: Icons.home_outlined,
-      activeIcon: Icons.home_rounded,
-      label: 'Home',
-    ),
-    BottomNavItem(
-      icon: Icons.work_outline_rounded,
-      activeIcon: Icons.work_rounded,
-      label: 'Jobs',
-    ),
-    BottomNavItem(
-      icon: Icons.chat_bubble_outline_rounded,
-      activeIcon: Icons.chat_bubble_rounded,
-      label: 'Chat',
-    ),
-    BottomNavItem(
-      icon: Icons.person_outline_rounded,
-      activeIcon: Icons.person_rounded,
-      label: 'Profile',
-    ),
-  ];
+  BottomNavItem(
+    icon: Icons.home_outlined,
+    activeIcon: Icons.home_rounded,
+    label: 'Home',
+  ),
+  BottomNavItem(
+    icon: Icons.work_outline_rounded,
+    activeIcon: Icons.work_rounded,
+    label: 'Jobs',
+  ),
+  BottomNavItem(
+    icon: Icons.add_circle_outline,
+    activeIcon: Icons.add_circle,
+    label: 'Post',
+  ),
+  BottomNavItem(
+    icon: Icons.chat_bubble_outline_rounded,
+    activeIcon: Icons.chat_bubble_rounded,
+    label: 'Chat',
+  ),
+  BottomNavItem(
+    icon: Icons.person_outline_rounded,
+    activeIcon: Icons.person_rounded,
+    label: 'Profile',
+  ),
+];
 
   const BottomNavBar({
     super.key,

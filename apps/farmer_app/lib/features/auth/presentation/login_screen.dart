@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/services/auth_service.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -21,6 +22,9 @@ class _LoginScreenState extends State<LoginScreen> {
   //static const Color textColor = Color(0xFF1E293B);
 
   final TextEditingController _phoneController = TextEditingController();
+  final AuthService _authService = AuthService();
+
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -28,7 +32,7 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _onContinuePressed() {
+  Future<void> _onContinuePressed() async {
   if (_phoneController.text.length != 10) {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -38,7 +42,39 @@ class _LoginScreenState extends State<LoginScreen> {
     return;
   }
 
-  context.go('/otp');
+  setState(() {
+    _isLoading = true;
+  });
+
+  try {
+    final response = await _authService.sendOtp(
+      phone: _phoneController.text,
+      role: "farmer",
+    );
+
+    if (response.statusCode == 200) {
+      if (!mounted) return;
+
+      context.go(
+        '/otp',
+        extra: _phoneController.text,
+      );
+    }
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(e.toString()),
+      ),
+    );
+  } finally {
+    if (mounted) {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
 }
 
   @override
@@ -82,9 +118,13 @@ class _LoginScreenState extends State<LoginScreen> {
                       controller: _phoneController,
                       ),
                       const SizedBox(height: 28),
-                      AuthButton(
-                        label: 'Continue',
-                        onPressed: _onContinuePressed,
+                      _isLoading
+                      ? const Center(
+                      child: CircularProgressIndicator(),
+                      )
+                      : AuthButton(
+                      label: 'Continue',
+                      onPressed: _onContinuePressed,
                       ),
                       const SizedBox(height: 20),
                       const _TermsText(),

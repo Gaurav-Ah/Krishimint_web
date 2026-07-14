@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 //import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/services/auth_service.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -26,6 +27,9 @@ class _OtpScreenState extends State<OtpScreen>
   //static const Color secondaryColor = Color(0xFFF57C00);
   //static const Color textColor = Color(0xFF1E293B);
   static const int otpLength = 6;
+  final AuthService _authService = AuthService();
+
+  bool _isLoading = false;
 
   late final List<TextEditingController> _controllers;
   late final List<FocusNode> _focusNodes;
@@ -71,9 +75,46 @@ class _OtpScreenState extends State<OtpScreen>
     setState(() {});
   }
 
-  void _onVerifyPressed() {
-  context.go('/dashboard');
+  Future<void> _onVerifyPressed() async {
+  final otp = _controllers.map((e) => e.text).join();
+
+  setState(() {
+    _isLoading = true;
+  });
+
+  try {
+    final response = await _authService.verifyOtp(
+      phone: widget.phoneNumber,
+      otp: otp,
+    );
+
+    if (response.statusCode == 200) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("OTP Verified Successfully"),
+        ),
+      );
+
+      context.go('/dashboard');
+    }
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(e.toString()),
+      ),
+    );
+  } finally {
+    if (mounted) {
+      setState(() {
+        _isLoading = false;
+      });
+    }
   }
+}
 
   void _onResendPressed() {}
 
@@ -155,10 +196,14 @@ class _OtpScreenState extends State<OtpScreen>
                 ),
               ),
               const SizedBox(height: 24),
-              AuthButton(
-                label: 'Verify',
-                onPressed: _isOtpComplete ? _onVerifyPressed : null,
-              ),
+              _isLoading
+              ? const Center(
+                  child: CircularProgressIndicator(),
+                )
+              : AuthButton(
+                  label: 'Verify',
+                  onPressed: _isOtpComplete ? _onVerifyPressed : null,
+                ),
             ],
           ),
         ),

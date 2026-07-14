@@ -6,17 +6,37 @@ import '../widgets/quick_action_card.dart';
 import '../widgets/labour_card.dart';
 import '../widgets/recent_job_card.dart';
 import '../widgets/stats_card.dart';
+import 'post_job_screen.dart';
+import 'hire_labour_screen.dart';
+import '../models/job_model.dart';
+import 'my_jobs_screen.dart';
 
 
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
+@override
+State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final List<JobModel> postedJobs = [];
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final horizontalPadding = screenWidth > 600 ? screenWidth * 0.1 : 20.0;
-    final jobs = _mockJobs;
+    final jobs = [
+  ..._mockJobs,
+  ...postedJobs.map(
+    (job) => _JobData(
+      title: job.title,
+      date: "Today",
+      workersCount: int.tryParse(job.workers) ?? 0,
+      status: JobStatus.pending,
+    ),
+  ),
+];
     final labourers = _mockLabourers;
 
     return RefreshIndicator(
@@ -55,7 +75,22 @@ class HomeScreen extends StatelessWidget {
                         ],
                     ),
                     const SizedBox(height: 24),
-                    _PostJobButton(),
+                    _PostJobButton(
+                        onPressed: () async {
+                          final JobModel? job = await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const PostJobScreen(),
+                            ),
+                          );
+
+                          if (job != null) {
+                            setState(() {
+                              postedJobs.add(job);
+                            });
+                          }
+                        },
+                      ),
                     const SizedBox(height: 28),
                     Text('Quick Actions', style: AppTextStyles.heading3),
                     const SizedBox(height: 14),
@@ -71,7 +106,14 @@ class HomeScreen extends StatelessWidget {
                                 icon: Icons.groups_rounded,
                                 label: 'Hire Labour',
                                 iconColor: AppColors.primary,
-                                onTap: () {},
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => const HireLabourScreen(),
+                                    ),
+                                  );
+                                },
                             ),
                             QuickActionCard(
                                 icon: Icons.work_history_rounded,
@@ -136,7 +178,14 @@ class HomeScreen extends StatelessWidget {
                         children: [
                             Text('Recent Jobs', style: AppTextStyles.heading3),
                             TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => const MyJobsScreen(),
+                                    ),
+                                  );
+                                },
                                 child: Text(
                                     'See all',
                                     style: AppTextStyles.caption.copyWith(
@@ -173,13 +222,20 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _PostJobButton extends StatelessWidget {
+  final VoidCallback onPressed;
+
+  const _PostJobButton({
+    super.key,
+    required this.onPressed,
+  });
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       height: 58,
       child: ElevatedButton.icon(
-        onPressed: () {},
+        onPressed: onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.secondary,
           foregroundColor: Colors.white,
