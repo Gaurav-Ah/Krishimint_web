@@ -1,3 +1,4 @@
+#from httpcore import request
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
@@ -9,11 +10,13 @@ from jobs.permissions import IsJobOwner
 from jobs.services.application_service import ApplicationService
 from jobs.serializers.application_serializer import JobApplicationSerializer
 
+
+
 class JobAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        jobs = JobService.list_jobs()
+        jobs = JobService.list_jobs(request.user)
 
         serializer = JobSerializer(
             jobs,
@@ -95,6 +98,8 @@ class JobDetailAPIView(APIView):
 
         if job is None:
             return APIResponse.error(message="Job not found")
+        
+        self.check_object_permissions(request, job)
 
         JobService.delete_job(job)
 

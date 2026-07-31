@@ -1,8 +1,62 @@
 import 'package:flutter/material.dart';
 import '../widgets/hire_labour_card.dart';
+import '../services/labour_service.dart';
 
-class HireLabourScreen extends StatelessWidget {
+class HireLabourScreen extends StatefulWidget {
   const HireLabourScreen({super.key});
+
+  @override
+  State<HireLabourScreen> createState() => _HireLabourScreenState();
+}
+
+class _HireLabourScreenState extends State<HireLabourScreen> {
+  final LabourService _labourService = LabourService();
+  final TextEditingController _searchController = TextEditingController();
+
+  List<dynamic> labourList = [];
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLabour();
+  }
+
+  Future<void> _loadLabour([String query = ""]) async {
+    try {
+      setState(() {
+        isLoading = true;
+      });
+
+      final response =
+          await _labourService.searchLabour(query: query);
+
+      if (response.data["success"] == true) {
+        setState(() {
+          labourList = response.data["data"] ?? [];
+          isLoading = false;
+        });
+      } else {
+        setState(() {
+          labourList = [];
+          isLoading = false;
+        });
+      }
+    } catch (e) {
+      debugPrint(e.toString());
+
+      setState(() {
+        labourList = [];
+        isLoading = false;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -16,6 +70,10 @@ class HireLabourScreen extends StatelessWidget {
         child: Column(
           children: [
             TextField(
+              controller: _searchController,
+              onChanged: (value) {
+                _loadLabour(value);
+              },
               decoration: InputDecoration(
                 hintText: "Search labour by name or skill...",
                 prefixIcon: const Icon(Icons.search),
@@ -28,38 +86,43 @@ class HireLabourScreen extends StatelessWidget {
             const SizedBox(height: 20),
 
             Expanded(
-              child: ListView(
-                children: const [
-                  HireLabourCard(
-                    name: "Ramesh Patil",
-                    skill: "Harvesting",
-                    rating: 4.8,
-                    location: "Nashik",
-                    available: true,
-                  ),
-                  HireLabourCard(
-                    name: "Suresh Jadhav",
-                    skill: "Sowing",
-                    rating: 4.6,
-                    location: "Panchavati",
-                    available: true,
-                  ),
-                  HireLabourCard(
-                    name: "Ganesh More",
-                    skill: "Irrigation",
-                    rating: 4.9,
-                    location: "Satpur",
-                    available: false,
-                  ),
-                  HireLabourCard(
-                    name: "Vishal Pawar",
-                    skill: "Spraying",
-                    rating: 4.5,
-                    location: "Deolali",
-                    available: true,
-                  ),
-                ],
-              ),
+              child: isLoading
+                  ? const Center(
+                      child: CircularProgressIndicator(),
+                    )
+                  : labourList.isEmpty
+                      ? const Center(
+                          child: Text(
+                            "No labour found",
+                            style: TextStyle(fontSize: 16),
+                          ),
+                        )
+                      : RefreshIndicator(
+                          onRefresh: () => _loadLabour(
+                            _searchController.text,
+                          ),
+                          child: ListView.builder(
+                            itemCount: labourList.length,
+                            itemBuilder: (context, index) {
+                              final labour = labourList[index];
+
+                              return Padding(
+                                padding:
+                                    const EdgeInsets.only(bottom: 12),
+                                child: HireLabourCard(
+                                  name: labour["name"] ?? "",
+                                  skill: labour["skill"] ?? "",
+                                  rating: ((labour["rating"] ?? 0) as num)
+                                      .toDouble(),
+                                  location:
+                                      labour["location"] ?? "",
+                                  available:
+                                      labour["available"] ?? false,
+                                ),
+                              );
+                            },
+                          ),
+                        ),
             ),
           ],
         ),

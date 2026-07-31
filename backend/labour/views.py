@@ -6,6 +6,9 @@ from labour.serializers.labour_serializer import LabourSerializer
 from labour.services.profile_service import LabourProfileService
 from labour.services.search_service import LabourSearchService
 from labour.services.nearby_service import NearbyLabourService
+from labour.services.labour_service import LabourService
+from labour.serializers.labour_serializer import UpdateLocationSerializer
+from rest_framework.response import Response
 
 class LabourProfileAPIView(APIView):
 
@@ -144,3 +147,24 @@ class NearbyLabourAPIView(APIView):
             message="Nearby labour fetched successfully",
             data=data,
         )
+class UpdateLocationAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = UpdateLocationSerializer(
+            data=request.data
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        LabourService.update_location(
+            request.user,
+            serializer.validated_data["latitude"],
+            serializer.validated_data["longitude"],
+            serializer.validated_data["is_online"],
+        )
+
+        return Response({
+            "success": True,
+            "message": "Location Updated"
+        })

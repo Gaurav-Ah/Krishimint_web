@@ -13,3 +13,16 @@ class LabourSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         )
+
+class UpdateLocationSerializer(serializers.Serializer):
+    latitude = serializers.DecimalField(
+        max_digits=10,
+        decimal_places=7
+    )
+
+    longitude = serializers.DecimalField(
+        max_digits=10,
+        decimal_places=7
+    )
+
+    is_online = serializers.BooleanField()       

@@ -15,6 +15,11 @@ class Labour(models.Model):
         on_delete=models.CASCADE,
         related_name="labour_profile",
     )
+    profile_image = models.ImageField(
+        upload_to="profiles/labour/",
+        blank=True,
+        null=True,
+    )
 
     full_name = models.CharField(max_length=150)
 
@@ -32,6 +37,11 @@ class Labour(models.Model):
     skills = models.TextField()
 
     available = models.BooleanField(default=True)
+    is_online = models.BooleanField(default=False)
+
+    last_seen = models.DateTimeField(
+        auto_now=True,
+    )
 
     rating = models.FloatField(default=5.0)
 

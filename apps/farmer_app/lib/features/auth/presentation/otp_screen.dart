@@ -8,6 +8,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../widgets/auth_header.dart';
 import '../widgets/auth_button.dart';
+import 'package:dio/dio.dart';
+
 
 class OtpScreen extends StatefulWidget {
   final String phoneNumber;
@@ -88,7 +90,13 @@ class _OtpScreenState extends State<OtpScreen>
       otp: otp,
     );
 
-    if (response.statusCode == 200) {
+    if (response.data["success"] == true) {
+      final accessToken = response.data["data"]["access"];
+      final refreshToken = response.data["data"]["refresh"];
+      await _authService.saveTokens(
+        access: accessToken,
+        refresh: refreshToken,
+      );
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -99,12 +107,11 @@ class _OtpScreenState extends State<OtpScreen>
 
       context.go('/dashboard');
     }
-  } catch (e) {
-    if (!mounted) return;
-
+  } on DioException catch (e) {
+    print(e.response?.data);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(e.toString()),
+        content: Text(e.response?.data.toString() ?? "Unknown Error"),
       ),
     );
   } finally {

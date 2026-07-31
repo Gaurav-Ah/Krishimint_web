@@ -9,8 +9,8 @@ class JobService:
         return JobRepository.create_job(**validated_data)
 
     @staticmethod
-    def list_jobs():
-        return JobRepository.get_all_jobs()
+    def list_jobs(user):
+        return JobRepository.get_jobs_by_user(user)
 
     @staticmethod
     def get_job(job_id):

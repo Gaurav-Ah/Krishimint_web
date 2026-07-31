@@ -47,12 +47,12 @@ class _LoginScreenState extends State<LoginScreen> {
   });
 
   try {
+    print("Sending OTP...");
     final response = await _authService.sendOtp(
       phone: _phoneController.text,
-      role: "farmer",
     );
-
-    if (response.statusCode == 200) {
+    print(response.data);
+    if (response.data["success"] == true) {
       if (!mounted) return;
 
       context.go(

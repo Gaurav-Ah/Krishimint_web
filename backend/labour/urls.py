@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import LabourProfileAPIView,LabourSearchAPIView, NearbyLabourAPIView
+from .views import LabourProfileAPIView,LabourSearchAPIView, NearbyLabourAPIView, UpdateLocationAPIView
 
 urlpatterns = [
     path(
@@ -15,5 +15,10 @@ urlpatterns = [
     path(
         "nearby/",
         NearbyLabourAPIView.as_view(),
+    ),
+    path(
+        "location/",
+        UpdateLocationAPIView.as_view(),
+        name="update-location",
     ),
 ]

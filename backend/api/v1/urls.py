@@ -15,4 +15,8 @@ urlpatterns = [
         "labour/",
         include("labour.urls"),
     ),
+    path(
+        "notifications/",
+        include("notifications.urls"),
+    ),
 ]

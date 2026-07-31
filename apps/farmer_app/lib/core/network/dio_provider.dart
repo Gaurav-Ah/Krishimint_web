@@ -11,5 +11,13 @@ class DioProvider {
         "Content-Type": "application/json",
       },
     ),
-  );
+  )
+    ..interceptors.add(
+      LogInterceptor(
+        request: true,
+        requestBody: true,
+        responseBody: true,
+        error: true,
+      ),
+    );
 }

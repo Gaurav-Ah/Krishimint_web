@@ -23,3 +23,7 @@ class JobRepository:
     @staticmethod
     def delete_job(job):
         job.delete()
+
+    @staticmethod
+    def get_jobs_by_user(user):
+        return Job.objects.select_related("created_by").filter(created_by=user)

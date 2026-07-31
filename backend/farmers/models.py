@@ -16,6 +16,11 @@ class Farmer(models.Model):
         on_delete=models.CASCADE,
         related_name="farmer_profile",
     )
+    profile_image = models.ImageField(
+        upload_to="profiles/farmers/",
+        blank=True,
+        null=True,
+    )
 
     full_name = models.CharField(max_length=150)
 

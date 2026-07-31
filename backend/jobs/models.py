@@ -23,6 +23,11 @@ class Job(models.Model):
         on_delete=models.CASCADE,
         related_name="jobs",
     )
+    job_image = models.ImageField(
+        upload_to="jobs/",
+        blank=True,
+        null=True,
+    )
 
     title = models.CharField(max_length=150)
 
@@ -31,6 +36,19 @@ class Job(models.Model):
     category = models.CharField(max_length=100)
 
     location = models.CharField(max_length=255)
+    latitude = models.DecimalField(
+        max_digits=10,
+        decimal_places=7,
+        null=True,
+        blank=True,
+    )
+
+    longitude = models.DecimalField(
+        max_digits=10,
+        decimal_places=7,
+        null=True,
+        blank=True,
+    )
 
     salary = models.DecimalField(
         max_digits=10,

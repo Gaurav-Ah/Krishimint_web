@@ -11,6 +11,7 @@ class NearbyLabourService:
 
         labourers = Labour.objects.filter(
             available=True,
+            is_online=True,
         )
 
         for labour in labourers:
