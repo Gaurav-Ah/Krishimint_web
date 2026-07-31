@@ -6,22 +6,83 @@ import '../widgets/quick_action_card.dart';
 import '../widgets/labour_card.dart';
 import '../widgets/recent_job_card.dart';
 import '../widgets/stats_card.dart';
+import 'post_job_screen.dart';
+import 'hire_labour_screen.dart';
+import '../models/job_model.dart';
+import 'my_jobs_screen.dart';
+import '../services/dashboard_service.dart';
+import '../services/job_service.dart';
 
-
-
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+@override
+State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final List<JobModel> postedJobs = [];
+  final DashboardService _dashboardService = DashboardService();
+  final JobService _jobService = JobService();
+  List<dynamic> jobs = [];
+  Map<String, dynamic>? dashboardData;
+  bool isLoading = true;
+  Future<void> _loadDashboard() async {
+    try {
+      final dashboardResponse = await _dashboardService.getDashboard();
+      final jobsResponse = await _jobService.getJobs();
+
+      setState(() {
+        if (dashboardResponse.data["success"] == true) {
+          dashboardData = dashboardResponse.data["data"];
+        }
+
+        if (jobsResponse.data["success"] == true) {
+          jobs = jobsResponse.data["data"];
+        }
+
+        isLoading = false;
+      });
+    } catch (e) {
+      debugPrint(e.toString());
+
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
+  @override
+  void initState() {
+    super.initState();
+    _loadDashboard();
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (isLoading) {
+  return const Scaffold(
+    body: Center(
+      child: CircularProgressIndicator(),
+    ),
+  );
+  }
     final screenWidth = MediaQuery.of(context).size.width;
     final horizontalPadding = screenWidth > 600 ? screenWidth * 0.1 : 20.0;
-    final jobs = _mockJobs;
+//     final jobs = [
+//   ..._mockJobs,
+//   ...postedJobs.map(
+//     (job) => _JobData(
+//       title: job.title,
+//       date: "Today",
+//       workersCount: int.tryParse(job.workers) ?? 0,
+//       status: JobStatus.pending,
+//     ),
+//   ),
+// ];
     final labourers = _mockLabourers;
-
     return RefreshIndicator(
         onRefresh: () async {
-            // TODO: Refresh dashboard
+            await _loadDashboard();
         },
         child: SingleChildScrollView(
             padding: EdgeInsets.symmetric(
@@ -39,7 +100,7 @@ class HomeScreen extends StatelessWidget {
                             Expanded(
                                 child: StatsCard(
                                     label: 'Active Jobs',
-                                    value: '12',
+                                    value: dashboardData?["stats"]["active_jobs"].toString() ?? "0",
                                     icon: Icons.work,
                                 ),
                             ),
@@ -47,7 +108,7 @@ class HomeScreen extends StatelessWidget {
                             Expanded(
                                 child: StatsCard(
                                     label: 'Workers',
-                                    value: '48',
+                                    value: dashboardData?["stats"]["workers"].toString() ?? "0",
                                     icon: Icons.groups,
                                     color: AppColors.secondary,
                                 ),
@@ -55,7 +116,20 @@ class HomeScreen extends StatelessWidget {
                         ],
                     ),
                     const SizedBox(height: 24),
-                    _PostJobButton(),
+                    _PostJobButton(
+                        onPressed: () async {
+                          final result = await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const PostJobScreen(),
+                                ),
+                          );
+
+                          if (result == true) {
+                            await _loadDashboard();
+                          }
+                        },
+                      ),
                     const SizedBox(height: 28),
                     Text('Quick Actions', style: AppTextStyles.heading3),
                     const SizedBox(height: 14),
@@ -71,7 +145,14 @@ class HomeScreen extends StatelessWidget {
                                 icon: Icons.groups_rounded,
                                 label: 'Hire Labour',
                                 iconColor: AppColors.primary,
-                                onTap: () {},
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => const HireLabourScreen(),
+                                    ),
+                                  );
+                                },
                             ),
                             QuickActionCard(
                                 icon: Icons.work_history_rounded,
@@ -136,7 +217,14 @@ class HomeScreen extends StatelessWidget {
                         children: [
                             Text('Recent Jobs', style: AppTextStyles.heading3),
                             TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => const MyJobsScreen(),
+                                    ),
+                                  );
+                                },
                                 child: Text(
                                     'See all',
                                     style: AppTextStyles.caption.copyWith(
@@ -156,10 +244,10 @@ class HomeScreen extends StatelessWidget {
                         itemBuilder: (context, index) {
                             final job = jobs[index];
                             return RecentJobCard(
-                                title: job.title,
-                                date: job.date,
-                                workersCount: job.workersCount,
-                                status: job.status,
+                                title: job["title"] ?? "",
+                                date: job["start_date"] ?? "",
+                                workersCount: job["workers_required"] ?? 0,
+                                status: _getJobStatus(job["status"]),
                                 onTap: () {},
                             );
                         },
@@ -173,13 +261,20 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _PostJobButton extends StatelessWidget {
+  final VoidCallback onPressed;
+
+  const _PostJobButton({
+    super.key,
+    required this.onPressed,
+  });
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       height: 58,
       child: ElevatedButton.icon(
-        onPressed: () {},
+        onPressed: onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.secondary,
           foregroundColor: Colors.white,
@@ -231,7 +326,23 @@ class _JobData {
     required this.status,
   });
 }
+JobStatus _getJobStatus(String? status) {
+  switch (status) {
+    case "OPEN":
+      return JobStatus.open;
 
+    // case "IN_PROGRESS":
+    //   return JobStatus.inProgress;
+
+    case "COMPLETED":
+      return JobStatus.completed;
+    case "CANCELLED":
+      return JobStatus.cancelled;
+
+    default:
+      return JobStatus.open;
+  }
+}
 const List<_LabourerData> _mockLabourers = [
   _LabourerData(
     name: 'Ramesh Patil',
@@ -274,12 +385,12 @@ const List<_JobData> _mockJobs = [
     title: 'Field Irrigation Setup',
     date: 'Jul 08',
     workersCount: 2,
-    status: JobStatus.inProgress,
+    status: JobStatus.open,
   ),
   _JobData(
     title: 'Cotton Sowing',
     date: 'Jul 10',
     workersCount: 6,
-    status: JobStatus.pending,
+    status: JobStatus.open,
   ),
 ];

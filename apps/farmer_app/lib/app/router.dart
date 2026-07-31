@@ -29,9 +29,15 @@ class AppRouter {
         builder: (context, state) => const LoginScreen(),
       ),
       GoRoute(
-        path: '/otp',
-        builder: (context, state) => const OtpScreen(),
-      ),
+      path: '/otp',
+      builder: (context, state) {
+      final phone = state.extra as String? ?? '';
+
+      return OtpScreen(
+      phoneNumber: phone,
+    );
+  },
+),
       GoRoute(
         path: '/dashboard',
         builder: (context, state) => const DashboardScreen(),

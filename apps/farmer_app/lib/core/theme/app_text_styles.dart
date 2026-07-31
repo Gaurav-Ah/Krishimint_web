@@ -42,6 +42,8 @@ class AppTextStyles {
     fontWeight: FontWeight.normal,
     color: AppColors.textPrimary,
   );
+  static TextStyle get bodyText1 => bodyLarge;
+  static TextStyle get bodyText2 => bodyMedium;
 
   static final TextStyle bodySmall = GoogleFonts.poppins(
     fontSize: 12,

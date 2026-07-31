@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 
-enum JobStatus { completed, inProgress, pending }
+enum JobStatus { open,completed,cancelled, }
 
 class RecentJobCard extends StatelessWidget {
   final String title;
@@ -22,25 +22,29 @@ class RecentJobCard extends StatelessWidget {
 
   Color get _statusColor {
     switch (status) {
-      case JobStatus.completed:
-        return AppColors.primary;
-      case JobStatus.inProgress:
-        return AppColors.secondary;
-      case JobStatus.pending:
-        return Colors.grey;
+        case JobStatus.open:
+            return AppColors.secondary;
+
+        case JobStatus.completed:
+            return AppColors.primary;
+
+        case JobStatus.cancelled:
+            return Colors.red;
     }
-  }
+ }
 
   String get _statusLabel {
     switch (status) {
-      case JobStatus.completed:
-        return 'Completed';
-      case JobStatus.inProgress:
-        return 'In Progress';
-      case JobStatus.pending:
-        return 'Pending';
+        case JobStatus.open:
+      return "Open";
+
+        case JobStatus.completed:
+      return "Completed";
+
+        case JobStatus.cancelled:
+      return "Cancelled";
     }
-  }
+ }
 
   @override
   Widget build(BuildContext context) {

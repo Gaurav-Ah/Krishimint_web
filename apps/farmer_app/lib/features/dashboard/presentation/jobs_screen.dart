@@ -3,43 +3,77 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../widgets/recent_job_card.dart';
 import '../widgets/stats_card.dart';
+import '../models/job_model.dart';
+import '../services/job_service.dart';
+import 'job_details_screen.dart';
 
 class JobsScreen extends StatefulWidget {
   const JobsScreen({super.key});
 
   @override
   State<JobsScreen> createState() => _JobsScreenState();
+  
 }
 
 class _JobsScreenState extends State<JobsScreen> {
   int _selectedFilter = 0;
+  final JobService _jobService = JobService();
 
+    List<JobModel> _jobs = [];
+
+    bool _isLoading = true;
   static const List<String> _filters = ['All', 'Active', 'Completed', 'Pending'];
+  @override
+  void initState() {
+    super.initState();
+    _loadJobs();
+  }
+  Future<void> _loadJobs() async {
+    try {
+        final response = await _jobService.getJobs();
 
+        final List data = response.data["data"];
+
+    setState(() {
+      _jobs = data.map((e) => JobModel.fromJson(e)).toList();
+      _isLoading = false;
+    });
+    } catch (e) {
+        setState(() {
+        _isLoading = false;
+        });
+
+        debugPrint(e.toString());
+    }
+  }
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final horizontalPadding = screenWidth > 600 ? screenWidth * 0.1 : 20.0;
     final filteredJobs = _selectedFilter == 0
+      ? _jobs
+      : _jobs.where((job) {
+        switch (_selectedFilter) {
+          case 1:
+            return job.status.toUpperCase() == "OPEN";
 
-        ? _mockAllJobs
-        : _mockAllJobs.where((job) {
-            switch (_selectedFilter) {
-                case 1:
-                    return job.status == JobStatus.inProgress;
-                case 2:
-                    return job.status == JobStatus.completed;
-                case 3:
-                    return job.status == JobStatus.pending;
-                default:
-                    return true;
-            }
+          case 2:
+            return job.status.toUpperCase() == "COMPLETED";
+
+          case 3:
+            return job.status.toUpperCase() == "CANCELLED";
+
+          default:
+            return true;
+        }
       }).toList();
-
+    if (_isLoading) {
+        return const Center(
+            child: CircularProgressIndicator(),
+        );
+    }
     return RefreshIndicator(
-        onRefresh: () async {
-            // TODO: Refresh jobs
-        },
+        onRefresh: _loadJobs,
         child: SingleChildScrollView(
             padding: EdgeInsets.symmetric(
                 horizontal: horizontalPadding,
@@ -55,7 +89,10 @@ class _JobsScreenState extends State<JobsScreen> {
                             Expanded(
                                 child: StatsCard(
                                     label: 'Active Jobs',
-                                    value: '3',
+                                    value: _jobs
+                                        .where((e) => e.status.toUpperCase() == "OPEN")
+                                        .length
+                                        .toString(),
                                     icon: Icons.work_history_rounded,
                                     color: AppColors.secondary,
                                 ),
@@ -64,7 +101,10 @@ class _JobsScreenState extends State<JobsScreen> {
                             Expanded(
                                 child: StatsCard(
                                     label: 'Completed',
-                                    value: '12',
+                                    value: _jobs
+                                        .where((e) => e.status.toUpperCase() == "COMPLETED")
+                                        .length
+                                        .toString(),
                                     icon: Icons.check_circle_rounded,
                                     color: AppColors.primary,
                                 ),
@@ -113,10 +153,19 @@ class _JobsScreenState extends State<JobsScreen> {
                             final job = filteredJobs[index];
                             return RecentJobCard(
                                 title: job.title,
-                                date: job.date,
-                                workersCount: job.workersCount,
-                                status: job.status,
-                                onTap: () {},
+                                date: job.startDate,
+                                workersCount: job.workersRequired,
+                                status: job.jobStatus,
+                                onTap: () async {
+                                  await Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => JobDetailsScreen(job: job),
+                                    ),
+                                  );
+
+                                  _loadJobs();
+                                },
                             );
                         },
                     ),
@@ -127,49 +176,53 @@ class _JobsScreenState extends State<JobsScreen> {
   }
 }
 
-class _JobData {
-  final String title;
-  final String date;
-  final int workersCount;
-  final JobStatus status;
+// class _JobData {
+//   final String title;
+//   final String date;
+//   final int workersCount;
+//   final JobStatus status;
 
-  const _JobData({
-    required this.title,
-    required this.date,
-    required this.workersCount,
-    required this.status,
-  });
-}
+//   const _JobData({
+//     required this.title,
+//     required this.date,
+//     required this.workersCount,
+//     required this.status,
+//   });
+// }
+// List<JobModel> _jobs = [];
+// bool _isLoading = true;
 
-const List<_JobData> _mockAllJobs = [
-  _JobData(
-    title: 'Wheat Harvesting',
-    date: 'Jul 06',
-    workersCount: 4,
-    status: JobStatus.completed,
-  ),
-  _JobData(
-    title: 'Field Irrigation Setup',
-    date: 'Jul 08',
-    workersCount: 2,
-    status: JobStatus.inProgress,
-  ),
-  _JobData(
-    title: 'Cotton Sowing',
-    date: 'Jul 10',
-    workersCount: 6,
-    status: JobStatus.pending,
-  ),
-  _JobData(
-    title: 'Sugarcane Cutting',
-    date: 'Jun 28',
-    workersCount: 8,
-    status: JobStatus.completed,
-  ),
-  _JobData(
-    title: 'Pesticide Spraying',
-    date: 'Jun 20',
-    workersCount: 3,
-    status: JobStatus.completed,
-  ),
-];
+// final JobService _jobService = JobService();
+
+// const List<_JobData> _mockAllJobs = [
+//   _JobData(
+//     title: 'Wheat Harvesting',
+//     date: 'Jul 06',
+//     workersCount: 4,
+//     status: JobStatus.completed,
+//   ),
+//   _JobData(
+//     title: 'Field Irrigation Setup',
+//     date: 'Jul 08',
+//     workersCount: 2,
+//     status: JobStatus.open,
+//   ),
+//   _JobData(
+//     title: 'Cotton Sowing',
+//     date: 'Jul 10',
+//     workersCount: 6,
+//     status: JobStatus.open,
+//   ),
+//   _JobData(
+//     title: 'Sugarcane Cutting',
+//     date: 'Jun 28',
+//     workersCount: 8,
+//     status: JobStatus.completed,
+//   ),
+//   _JobData(
+//     title: 'Pesticide Spraying',
+//     date: 'Jun 20',
+//     workersCount: 3,
+//     status: JobStatus.completed,
+//   ),
+// ];
