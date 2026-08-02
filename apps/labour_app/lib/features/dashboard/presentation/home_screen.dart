@@ -1,0 +1,568 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/loading_widget.dart';
+
+import '../models/dashboard_model.dart';
+import '../models/job_model.dart';
+
+import '../widgets/current_job_card.dart';
+import '../widgets/earnings_card.dart';
+import '../widgets/nearby_job_card.dart';
+import '../widgets/quick_action_card.dart';
+import '../widgets/stats_card.dart';
+
+import '../../../providers/job_provider.dart';
+
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+
+class _HomeScreenState extends State<HomeScreen> {
+
+
+  DashboardModel dashboard = const DashboardModel(
+    labourName: "Ramesh Kumar",
+    profilePhotoUrl: null,
+    todayEarnings: 850,
+    nearbyJobsCount: 12,
+    hasActiveJob: false,
+    activeJobTitle: null,
+    activeJobId: null,
+    unreadNotificationsCount: 3,
+    rating: 4.6,
+  );
+
+
+  @override
+  void initState() {
+    super.initState();
+
+    Future.microtask(() {
+
+      context.read<JobProvider>().fetchJobs();
+
+    });
+
+  }
+
+
+
+  void navigate(String route){
+
+    Navigator.pushNamed(
+      context,
+      route,
+    );
+
+  }
+
+
+
+  @override
+  Widget build(BuildContext context) {
+
+
+    final jobProvider = context.watch<JobProvider>();
+
+
+    if(jobProvider.isLoading){
+
+      return const Scaffold(
+
+        backgroundColor: AppColors.background,
+
+        body: LoadingWidget(
+          message: "Loading Dashboard...",
+        ),
+
+      );
+
+    }
+
+
+
+    List<JobModel> jobs = jobProvider.jobs;
+
+
+
+    return Scaffold(
+
+      backgroundColor: AppColors.background,
+
+
+      body: RefreshIndicator(
+
+        color: AppColors.primary,
+
+        onRefresh: () async{
+
+          await context.read<JobProvider>().refreshJobs();
+
+        },
+
+
+        child: ListView(
+
+          padding: EdgeInsets.all(
+            AppSpacing.lg,
+          ),
+
+
+          children: [
+
+
+            // Earnings
+
+            EarningsCard(
+
+              amount: dashboard.todayEarnings,
+
+              onTap: (){
+
+                navigate('/earnings');
+
+              },
+
+            ),
+
+
+
+            SizedBox(
+              height: AppSpacing.lg,
+            ),
+
+
+
+
+            // Stats
+
+            Row(
+
+              children: [
+
+
+                Expanded(
+
+                  child: StatsCard(
+
+                    icon: Icons.work_outline,
+
+                    label: "Nearby Jobs",
+
+                    value: jobs.length.toString(),
+
+                  ),
+
+                ),
+
+
+
+                SizedBox(
+                  width: AppSpacing.sm,
+                ),
+
+
+
+                Expanded(
+
+                  child: StatsCard(
+
+                    icon: Icons.star_outline,
+
+                    label: "Rating",
+
+                    value: dashboard.rating.toString(),
+
+                    iconColor: AppColors.warning,
+
+                  ),
+
+                )
+
+
+              ],
+
+            ),
+
+
+
+
+            SizedBox(
+              height: AppSpacing.lg,
+            ),
+
+
+
+
+
+            // Current Job
+
+            if(jobProvider.selectedJob != null)
+
+              Column(
+
+                crossAxisAlignment: CrossAxisAlignment.start,
+
+                children: [
+
+
+                  Text(
+
+                    "Current Job",
+
+                    style: AppTextStyles.heading3,
+
+                  ),
+
+
+
+                  SizedBox(
+                    height: AppSpacing.sm,
+                  ),
+
+
+
+                  CurrentJobCard(
+
+                    job: jobProvider.selectedJob!,
+
+                    onViewDetails: (){
+
+                      navigate('/job-details');
+
+                    },
+
+                  ),
+
+
+                ],
+
+              ),
+
+
+
+
+            SizedBox(
+              height: AppSpacing.lg,
+            ),
+
+
+
+
+
+
+            // Nearby Jobs
+
+
+            Row(
+
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
+
+              children: [
+
+
+                Text(
+
+                  "Nearby Jobs",
+
+                  style: AppTextStyles.heading3,
+
+                ),
+
+
+
+                TextButton(
+
+                  onPressed: (){
+
+                    navigate('/browse-jobs');
+
+                  },
+
+
+                  child: Text(
+
+                    "See All",
+
+                    style: AppTextStyles.bodyMedium.copyWith(
+
+                      color: AppColors.primary,
+
+                    ),
+
+                  ),
+
+                )
+
+
+              ],
+
+            ),
+
+
+
+
+
+            SizedBox(
+              height: AppSpacing.sm,
+            ),
+
+
+
+
+
+            SizedBox(
+
+              height: 150,
+
+
+              child:
+
+              jobs.isEmpty
+
+
+                  ?
+
+              Center(
+
+                child: Text(
+
+                  "No Jobs Available",
+
+                  style: AppTextStyles.bodySmall,
+
+                ),
+
+              )
+
+
+
+                  :
+
+              ListView.builder(
+
+                scrollDirection: Axis.horizontal,
+
+                itemCount: jobs.length,
+
+
+                itemBuilder: (context,index){
+
+
+                  final job = jobs[index];
+
+
+
+                  return Padding(
+
+                    padding: EdgeInsets.only(
+
+                      right: AppSpacing.sm,
+
+                    ),
+
+
+                    child: NearbyJobCard(
+
+                      job: job,
+
+
+                      onTap: (){
+
+
+                        context
+                            .read<JobProvider>()
+                            .fetchJobDetails(job.id);
+
+
+
+                        navigate('/job-details');
+
+
+                      },
+
+                    ),
+
+                  );
+
+
+                },
+
+              ),
+
+
+            ),
+
+
+
+
+
+            SizedBox(
+
+              height: AppSpacing.lg,
+
+            ),
+
+
+
+
+
+            // Quick Actions
+
+
+            Text(
+
+              "Quick Actions",
+
+              style: AppTextStyles.heading3,
+
+            ),
+
+
+
+
+            SizedBox(
+
+              height: AppSpacing.sm,
+
+            ),
+
+
+
+
+            Row(
+
+              children: [
+
+
+                Expanded(
+
+                  child: QuickActionCard(
+
+                    icon: Icons.work,
+
+                    label: "Browse\nJobs",
+
+                    onTap: (){
+
+                      navigate('/browse-jobs');
+
+                    },
+
+                  ),
+
+                ),
+
+
+
+                SizedBox(
+                  width: AppSpacing.sm,
+                ),
+
+
+
+
+                Expanded(
+
+                  child: QuickActionCard(
+
+                    icon: Icons.assignment,
+
+                    label: "My\nJobs",
+
+                    onTap: (){
+
+                      navigate('/my-jobs');
+
+                    },
+
+                  ),
+
+                ),
+
+
+
+
+                SizedBox(
+                  width: AppSpacing.sm,
+                ),
+
+
+
+
+                Expanded(
+
+                  child: QuickActionCard(
+
+                    icon: Icons.wallet,
+
+                    label: "Earnings",
+
+                    onTap: (){
+
+                      navigate('/earnings');
+
+                    },
+
+                  ),
+
+                ),
+
+
+
+
+                SizedBox(
+                  width: AppSpacing.sm,
+                ),
+
+
+
+
+                Expanded(
+
+                  child: QuickActionCard(
+
+                    icon: Icons.person,
+
+                    label: "Profile",
+
+                    onTap: (){
+
+                      navigate('/profile');
+
+                    },
+
+                  ),
+
+                ),
+
+
+
+              ],
+
+            ),
+
+
+
+          ],
+
+        ),
+
+      ),
+
+    );
+
+
+  }
+
+}
