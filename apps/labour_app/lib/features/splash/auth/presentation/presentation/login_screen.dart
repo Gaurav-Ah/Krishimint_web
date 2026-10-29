@@ -3,15 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:labour_app/core/theme/app_colors.dart';
 import 'package:labour_app/core/theme/app_spacing.dart';
 import 'package:labour_app/core/widgets/primary_button.dart';
+import 'package:labour_app/core/services/auth_service.dart';
 import '../widgets/auth_header.dart';
 import '../widgets/phone_input.dart';
 
 /// Login screen where the labourer enters their phone number
 /// to receive an OTP.
-///
-/// NOTE: This screen currently manages loading state locally.
-/// Once `auth_provider.dart` is available, wire `_sendOtp` to call
-/// the provider's `sendOtp` method instead of the placeholder delay.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -22,6 +19,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _phoneController = TextEditingController();
+  final _authService = AuthService();
 
   bool _isLoading = false;
 
@@ -47,19 +45,22 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // NOTE: Replace with actual AuthProvider/AuthService call:
-      // await context.read<AuthProvider>().sendOtp(_phoneController.text);
-      await Future.delayed(const Duration(milliseconds: 900));
+      await _authService.sendOtp(phone: _phoneController.text.trim());
 
       if (!mounted) return;
+      // Pass phone as a plain String — the /otp route and OtpScreen
+      // constructor both expect String, not a Map.
       Navigator.of(context).pushNamed(
         '/otp',
-        arguments: {'phone': _phoneController.text},
+        arguments: _phoneController.text.trim(),
       );
-    } catch (e) {
+    } on Exception catch (e) {
       if (!mounted) return;
+      final message = e.toString().contains('DioException')
+          ? 'Failed to send OTP. Check your connection.'
+          : 'Failed to send OTP. Please try again.';
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to send OTP. Please try again.')),
+        SnackBar(content: Text(message)),
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);

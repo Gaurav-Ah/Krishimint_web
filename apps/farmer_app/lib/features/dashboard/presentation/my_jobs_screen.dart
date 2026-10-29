@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../models/job_model.dart';
 import '../services/job_service.dart';
+import 'post_job_screen.dart';
 
 class MyJobsScreen extends StatefulWidget {
   const MyJobsScreen({super.key});
@@ -58,7 +60,34 @@ class _MyJobsScreenState extends State<MyJobsScreen> {
             )
           : RefreshIndicator(
               onRefresh: _loadJobs,
-              child: ListView.builder(
+              child: jobs.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.work_outline_rounded, size: 56, color: Colors.grey.shade400),
+                            const SizedBox(height: 14),
+                            const Text(
+                              'No jobs posted yet',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF334155),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            const Text(
+                              'Tap the "+" button below to post your first farm job.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : ListView.builder(
                 padding: const EdgeInsets.all(16),
                 itemCount: jobs.length,
                 itemBuilder: (context, index) {
@@ -78,7 +107,15 @@ class _MyJobsScreenState extends State<MyJobsScreen> {
                           }
 
                           if (value == "edit") {
-                            // Next step
+                            final jobModel = JobModel.fromJson(job);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => PostJobScreen(job: jobModel),
+                              ),
+                            ).then((updated) {
+                              if (updated == true) _loadJobs();
+                            });
                           }
                         },
                         itemBuilder: (_) => const [

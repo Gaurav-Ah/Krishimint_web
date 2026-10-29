@@ -35,7 +35,16 @@ class LabourService:
         )
     @staticmethod
     def update_location(user, latitude, longitude, is_online):
-        labour = Labour.objects.get(user=user)
+        labour, _ = Labour.objects.get_or_create(
+            user=user,
+            defaults={
+                "full_name": user.username or f"Worker {str(user.phone_number)[-4:]}",
+                "age": 25,
+                "experience": 1,
+                "daily_wage": 500.0,
+                "skills": "General Labour",
+            },
+        )
 
         labour.latitude = latitude
         labour.longitude = longitude

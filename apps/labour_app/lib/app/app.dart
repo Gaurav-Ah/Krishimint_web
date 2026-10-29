@@ -12,7 +12,7 @@ class LabourApp extends StatelessWidget {
       title: 'Labour App',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      initialRoute: '/dashboard',
+      initialRoute: '/',
       onGenerateRoute: AppRouter.generateRoute,
     );
   }

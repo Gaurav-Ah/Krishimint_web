@@ -108,13 +108,7 @@ class _JobsScreenState extends State<JobsScreen>
   Widget build(BuildContext context) {
 
 
-    final provider =
-        context.watch<JobProvider>();
-        print("Total Jobs: ${provider.jobs.length}");
-
-        for (final job in provider.jobs) {
-          print("${job.title} - ${job.status}");
-        }
+    final provider = context.watch<JobProvider>();
 
 
     return Scaffold(

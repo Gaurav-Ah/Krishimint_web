@@ -27,3 +27,7 @@ class JobRepository:
     @staticmethod
     def get_jobs_by_user(user):
         return Job.objects.select_related("created_by").filter(created_by=user)
+
+    @staticmethod
+    def get_all_open_jobs():
+        return Job.objects.select_related("created_by").filter(status="OPEN")

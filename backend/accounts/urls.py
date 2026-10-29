@@ -1,7 +1,6 @@
 from django.urls import path
 from .views import RegisterAPIView, SendOTPAPIView, VerifyOTPAPIView, CurrentUserAPIView
-from .views import RegisterAPIView, VerifyOTPAPIView
-from .views import RegisterAPIView, SendOTPAPIView
+
 urlpatterns = [
     path(
         "register/",

@@ -1,0 +1,50 @@
+{
+  "_notice": "PLACEHOLDER DATA - FOR TESTING AND UI DEMONSTRATION ONLY",
+  "schemes": [
+    {
+      "id": "scheme_placeholder_01",
+      "title": "[PLACEHOLDER DATA] Agricultural Worker Skill Training Support",
+      "category": "Skill Development",
+      "short_description": "[PLACEHOLDER DATA] Sample training and certification framework for farm machinery operation.",
+      "eligibility": "[PLACEHOLDER DATA] Open to all agricultural workers aged 18-50.",
+      "benefits": "[PLACEHOLDER DATA] Certified skill program and stipend during workshop duration.",
+      "documents_required": [
+        "[PLACEHOLDER DATA] Aadhaar card copy",
+        "[PLACEHOLDER DATA] Bank account passbook"
+      ],
+      "application_deadline": "2026-12-31",
+      "is_featured": true,
+      "badge": "Free Training"
+    },
+    {
+      "id": "scheme_placeholder_02",
+      "title": "[PLACEHOLDER DATA] Farm Worker Health & Insurance Shield",
+      "category": "Health & Safety",
+      "short_description": "[PLACEHOLDER DATA] Seasonal healthcare voucher and accident safety cover placeholder.",
+      "eligibility": "[PLACEHOLDER DATA] Registered farm wage workers.",
+      "benefits": "[PLACEHOLDER DATA] Basic health checkup voucher and emergency hospital assistance.",
+      "documents_required": [
+        "[PLACEHOLDER DATA] Worker registration proof",
+        "[PLACEHOLDER DATA] Identification document"
+      ],
+      "application_deadline": "2026-11-30",
+      "is_featured": true,
+      "badge": "Health Cover"
+    },
+    {
+      "id": "scheme_placeholder_03",
+      "title": "[PLACEHOLDER DATA] Safety Equipment & Field Kit Support",
+      "category": "Equipment",
+      "short_description": "[PLACEHOLDER DATA] Protective gear, boots, and ergonomic tool kit distribution placeholder.",
+      "eligibility": "[PLACEHOLDER DATA] Active harvest and field workers.",
+      "benefits": "[PLACEHOLDER DATA] Complimentary safety gear kit with harvest gloves and protective boots.",
+      "documents_required": [
+        "[PLACEHOLDER DATA] Farm worker card",
+        "[PLACEHOLDER DATA] Mobile verification"
+      ],
+      "application_deadline": "2026-10-31",
+      "is_featured": false,
+      "badge": "Tool Kit"
+    }
+  ]
+}

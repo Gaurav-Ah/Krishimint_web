@@ -63,6 +63,29 @@ class JobService {
   }
 
 
+  /// Fetch nearby workers for a job with optional radius (in km).
+  Future<Response> getNearbyWorkers(String jobId, {int radius = 5}) async {
+    final token = await _authService.getAccessToken();
+    return await _client.get(
+      "${ApiConstants.jobs}$jobId/nearby-workers/",
+      queryParameters: {"radius": radius.toString()},
+      options: Options(headers: {"Authorization": "Bearer $token"}),
+    );
+  }
+
+  /// Request a specific labourer for a job.
+  Future<Response> requestWorker(String jobId, String labourerId) async {
+    final token = await _authService.getAccessToken();
+    return await _client.post(
+      "${ApiConstants.jobs}$jobId/request-worker/",
+      data: {
+        "labour": labourerId,
+        "labourer_id": labourerId,
+      },
+      options: Options(headers: {"Authorization": "Bearer $token"}),
+    );
+  }
+
   Future<Response> deleteJob(String jobId) async {
     final token = await _authService.getAccessToken();
 

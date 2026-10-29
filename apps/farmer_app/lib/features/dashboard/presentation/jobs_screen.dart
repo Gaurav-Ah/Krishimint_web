@@ -30,20 +30,41 @@ class _JobsScreenState extends State<JobsScreen> {
   }
   Future<void> _loadJobs() async {
     try {
-        final response = await _jobService.getJobs();
+      final response = await _jobService.getJobs();
+      dynamic raw = response.data;
+      List data = [];
+      if (raw is Map && raw.containsKey('data') && raw['data'] is List) {
+        data = raw['data'];
+      } else if (raw is List) {
+        data = raw;
+      }
 
-        final List data = response.data["data"];
+      final parsed = <JobModel>[];
+      for (final item in data) {
+        try {
+          if (item is Map<String, dynamic>) {
+            parsed.add(JobModel.fromJson(item));
+          } else if (item is Map) {
+            parsed.add(JobModel.fromJson(Map<String, dynamic>.from(item)));
+          }
+        } catch (err) {
+          debugPrint('Error parsing job item: $err');
+        }
+      }
 
-    setState(() {
-      _jobs = data.map((e) => JobModel.fromJson(e)).toList();
-      _isLoading = false;
-    });
-    } catch (e) {
+      if (mounted) {
         setState(() {
-        _isLoading = false;
+          _jobs = parsed;
+          _isLoading = false;
         });
-
-        debugPrint(e.toString());
+      }
+    } catch (e) {
+      debugPrint('Error in _loadJobs: $e');
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
   @override
@@ -144,7 +165,34 @@ class _JobsScreenState extends State<JobsScreen> {
                         ),
                     ),
                     const SizedBox(height: 20),
-                    ListView.separated(
+                    if (filteredJobs.isEmpty)
+                      Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 40),
+                          child: Column(
+                            children: [
+                              Icon(Icons.work_outline_rounded, size: 52, color: Colors.grey.shade400),
+                              const SizedBox(height: 12),
+                              Text(
+                                'No jobs found',
+                                style: AppTextStyles.bodyLarge.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFF475569),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Post a new job or try changing the filter above.',
+                                style: AppTextStyles.caption.copyWith(
+                                  color: const Color(0xFF94A3B8),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                    else
+                      ListView.separated(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: filteredJobs.length,
@@ -168,7 +216,7 @@ class _JobsScreenState extends State<JobsScreen> {
                                 },
                             );
                         },
-                    ),
+                      ),
                 ],
             ),
         ),

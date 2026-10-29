@@ -5,17 +5,24 @@ from jobs.repositories.application_repository import ApplicationRepository
 class ApplicationService:
 
     @staticmethod
-    def apply(job, labour):
+    def apply(job, labour_or_user):
+        from labour.models import Labour
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
 
-        if labour.role != "labour":
-            raise Exception("Only labour can apply.")
+        if isinstance(labour_or_user, Labour):
+            user = labour_or_user.user
+        elif isinstance(labour_or_user, User):
+            user = labour_or_user
+        else:
+            user = getattr(labour_or_user, "user", labour_or_user)
 
-        if ApplicationRepository.already_applied(job, labour):
+        if ApplicationRepository.already_applied(job, user):
             raise Exception("Already applied.")
 
         return ApplicationRepository.create_application(
             job=job,
-            labour=labour,
+            labour=user,
         )
 
     @staticmethod
@@ -39,3 +46,7 @@ class ApplicationService:
     @staticmethod
     def get_application(application_id):
         return ApplicationRepository.get_application(application_id)
+
+    @staticmethod
+    def get_my_applications(user):
+        return ApplicationRepository.get_applications_by_labour(user)

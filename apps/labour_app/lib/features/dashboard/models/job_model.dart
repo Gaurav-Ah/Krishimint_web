@@ -6,17 +6,27 @@ enum JobStatus {
   completed,
   rejected;
 
+  /// Maps both backend Job.status values (OPEN, IN_PROGRESS, COMPLETED,
+  /// CANCELLED) and backend ApplicationStatus values (PENDING, ACCEPTED,
+  /// REJECTED) to the labour app's perspective enum.
   static JobStatus fromString(String value) {
-    switch (value.toLowerCase()) {
-      case 'applied':
-        return JobStatus.applied;
-      case 'accepted':
+    switch (value.toUpperCase()) {
+      // Backend Job.status values
+      case 'OPEN':
+        return JobStatus.available;
+      case 'IN_PROGRESS':
         return JobStatus.accepted;
-      case 'completed':
+      case 'COMPLETED':
         return JobStatus.completed;
-      case 'rejected':
+      case 'CANCELLED':
         return JobStatus.rejected;
-      case 'available':
+      // Backend ApplicationStatus values
+      case 'PENDING':
+        return JobStatus.applied;
+      case 'ACCEPTED':
+        return JobStatus.accepted;
+      case 'REJECTED':
+        return JobStatus.rejected;
       default:
         return JobStatus.available;
     }
@@ -36,6 +46,7 @@ class JobModel {
     this.isActive = false,
     this.status = JobStatus.available,
     this.farmerPhotoUrl,
+    this.farmerPhone,
     this.distanceKm = 0,
     this.postedAt,
     this.requiredSkills = const [],
@@ -52,34 +63,85 @@ class JobModel {
   final bool isActive;
   final JobStatus status;
   final String? farmerPhotoUrl;
+  final String? farmerPhone;
   final double distanceKm;
   final DateTime? postedAt;
   final List<String> requiredSkills;
   final int workersNeeded;
 
   factory JobModel.fromJson(Map<String, dynamic> json) {
+    // Derive duration from start_date + end_date when present.
+    // Falls back to a direct durationDays field for any future endpoints.
+    int duration = 1;
+    if (json['start_date'] != null && json['end_date'] != null) {
+      final start = DateTime.tryParse(json['start_date'].toString());
+      final end = DateTime.tryParse(json['end_date'].toString());
+      if (start != null && end != null) {
+        duration = end.difference(start).inDays;
+        if (duration < 1) duration = 1;
+      }
+    } else {
+      duration = json['durationDays'] is int
+          ? json['durationDays']
+          : int.tryParse(json['duration']?.toString() ?? '') ?? 1;
+    }
+
+    // Backend status values: OPEN, IN_PROGRESS, COMPLETED, CANCELLED.
+    final String rawStatus = (json['status'] ?? 'OPEN').toString();
+    final JobStatus jobStatus = JobStatus.fromString(rawStatus);
+
+    // isActive: true when the job is OPEN on the backend.
+    final bool active = rawStatus.toUpperCase() == 'OPEN';
+
     return JobModel(
       id: json['id']?.toString() ?? '',
-      title: json['title'] ?? '',
-      farmerName: json['farmerName'] ?? '',
-      location: json['location'] ?? '',
-      dailyWage: (json['dailyWage'] ?? json['wage'] ?? 0).toDouble(),
-      durationDays: json['durationDays'] is int
-          ? json['durationDays']
-          : int.tryParse(json['duration']?.toString() ?? '') ?? 1,
-      description: json['description'] ?? '',
-      isActive: json['isActive'] ?? false,
-      status: JobStatus.fromString(json['status'] ?? 'available'),
-      farmerPhotoUrl: json['farmerPhotoUrl'],
-      distanceKm: (json['distanceKm'] ?? 0).toDouble(),
-      postedAt: json['postedAt'] != null
-          ? DateTime.tryParse(json['postedAt'])
+      title: json['title']?.toString() ?? '',
+
+      // Backend SerializerMethodField added in Phase 5 backend fix.
+      farmerName: json['farmer_name']?.toString() ?? '',
+
+      location: json['location']?.toString() ?? '',
+
+      // Backend field is 'salary', not 'dailyWage' or 'wage'.
+      dailyWage: double.tryParse(
+            (json['salary'] ?? json['daily_wage'] ?? json['dailyWage'] ?? 0)
+                .toString(),
+          ) ??
+          0.0,
+
+      durationDays: duration,
+      description: json['description']?.toString() ?? '',
+      isActive: active,
+      status: jobStatus,
+
+      // Backend field is 'job_image'.
+      farmerPhotoUrl: json['job_image']?.toString(),
+
+      // Backend SerializerMethodField added in Phase 5 backend fix.
+      farmerPhone: json['farmer_phone']?.toString(),
+
+      // Only present in the nearby-labour endpoint response.
+      distanceKm: double.tryParse(
+            (json['distanceKm'] ?? json['distance'] ?? 0).toString(),
+          ) ??
+          0.0,
+
+      // Backend uses 'created_at', not 'postedAt'.
+      postedAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'].toString())
           : null,
-      requiredSkills: (json['requiredSkills'] as List<dynamic>?)
-              ?.map((e) => e.toString())
-              .toList() ??
-          [],
-      workersNeeded: json['workersNeeded'] ?? 1,
+
+      // Backend has no requiredSkills field — always empty list.
+      requiredSkills: const [],
+
+      // Backend field is 'workers_required'.
+      workersNeeded: json['workers_required'] is int
+          ? json['workers_required']
+          : int.tryParse(
+                (json['workers_required'] ?? json['workersNeeded'] ?? 1)
+                    .toString(),
+              ) ??
+              1,
     );
   }
 
@@ -87,18 +149,13 @@ class JobModel {
     return {
       'id': id,
       'title': title,
-      'farmerName': farmerName,
       'location': location,
-      'dailyWage': dailyWage,
-      'durationDays': durationDays,
+      'salary': dailyWage,
+      'workers_required': workersNeeded,
       'description': description,
-      'isActive': isActive,
       'status': status.name,
-      'farmerPhotoUrl': farmerPhotoUrl,
-      'distanceKm': distanceKm,
-      'postedAt': postedAt?.toIso8601String(),
-      'requiredSkills': requiredSkills,
-      'workersNeeded': workersNeeded,
+      'job_image': farmerPhotoUrl,
+      'created_at': postedAt?.toIso8601String(),
     };
   }
 
@@ -113,6 +170,7 @@ class JobModel {
     bool? isActive,
     JobStatus? status,
     String? farmerPhotoUrl,
+    String? farmerPhone,
     double? distanceKm,
     DateTime? postedAt,
     List<String>? requiredSkills,
@@ -129,6 +187,7 @@ class JobModel {
       isActive: isActive ?? this.isActive,
       status: status ?? this.status,
       farmerPhotoUrl: farmerPhotoUrl ?? this.farmerPhotoUrl,
+      farmerPhone: farmerPhone ?? this.farmerPhone,
       distanceKm: distanceKm ?? this.distanceKm,
       postedAt: postedAt ?? this.postedAt,
       requiredSkills: requiredSkills ?? this.requiredSkills,

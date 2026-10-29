@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../../providers/job_provider.dart';
 import '../../dashboard/widgets/bottom_nav_bar.dart';
 import '../../dashboard/widgets/dashboard_app_bar.dart';
 
@@ -31,6 +33,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     setState(() {
       _currentIndex = index;
     });
+    if (index == 0 || index == 1) {
+      context.read<JobProvider>().fetchJobs();
+    }
   }
 
   @override

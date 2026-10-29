@@ -1,0 +1,625 @@
+{
+  "onion_pune": {
+    "commodity": "Onion",
+    "market": "Pune",
+    "date_range": {
+      "start": "2020-01-01",
+      "end": "2022-07-14",
+      "total_days": 926
+    },
+    "horizons": {
+      "7d": {
+        "model_path": "F:\\krishiment\\KRISHIMENT\\backend\\ml\\saved_models\\xgb_onion_pune_7d.joblib",
+        "samples_train": 622,
+        "samples_val": 133,
+        "samples_test": 134,
+        "baseline": {
+          "name": "Naive Persistence (Price_t)",
+          "mae": 108.43,
+          "rmse": 179.89,
+          "mape": 10.98
+        },
+        "candidate": {
+          "name": "XGBoost Time-Series Regressor",
+          "mae": 177.69,
+          "rmse": 214.42,
+          "mape": 19.34
+        },
+        "improvement_pct": {
+          "mae": -63.87,
+          "rmse": -19.19
+        },
+        "uncertainty_residuals": {
+          "lower_10pct": -803.52,
+          "upper_90pct": 203.07
+        }
+      },
+      "15d": {
+        "model_path": "F:\\krishiment\\KRISHIMENT\\backend\\ml\\saved_models\\xgb_onion_pune_15d.joblib",
+        "samples_train": 616,
+        "samples_val": 132,
+        "samples_test": 133,
+        "baseline": {
+          "name": "Naive Persistence (Price_t)",
+          "mae": 177.07,
+          "rmse": 269.26,
+          "mape": 18.24
+        },
+        "candidate": {
+          "name": "XGBoost Time-Series Regressor",
+          "mae": 203.37,
+          "rmse": 228.06,
+          "mape": 22.68
+        },
+        "improvement_pct": {
+          "mae": -14.85,
+          "rmse": 15.3
+        },
+        "uncertainty_residuals": {
+          "lower_10pct": -929.98,
+          "upper_90pct": 106.77
+        }
+      },
+      "30d": {
+        "model_path": "F:\\krishiment\\KRISHIMENT\\backend\\ml\\saved_models\\xgb_onion_pune_30d.joblib",
+        "samples_train": 606,
+        "samples_val": 129,
+        "samples_test": 131,
+        "baseline": {
+          "name": "Naive Persistence (Price_t)",
+          "mae": 303.05,
+          "rmse": 405.52,
+          "mape": 32.54
+        },
+        "candidate": {
+          "name": "XGBoost Time-Series Regressor",
+          "mae": 274.13,
+          "rmse": 319.73,
+          "mape": 33.06
+        },
+        "improvement_pct": {
+          "mae": 9.55,
+          "rmse": 21.16
+        },
+        "uncertainty_residuals": {
+          "lower_10pct": -1369.68,
+          "upper_90pct": -17.79
+        }
+      }
+    }
+  },
+  "onion_kolhapur": {
+    "commodity": "Onion",
+    "market": "Kolhapur",
+    "date_range": {
+      "start": "2020-01-01",
+      "end": "2022-07-16",
+      "total_days": 928
+    },
+    "horizons": {
+      "7d": {
+        "model_path": "F:\\krishiment\\KRISHIMENT\\backend\\ml\\saved_models\\xgb_onion_kolhapur_7d.joblib",
+        "samples_train": 623,
+        "samples_val": 133,
+        "samples_test": 135,
+        "baseline": {
+          "name": "Naive Persistence (Price_t)",
+          "mae": 99.26,
+          "rmse": 161.02,
+          "mape": 9.86
+        },
+        "candidate": {
+          "name": "XGBoost Time-Series Regressor",
+          "mae": 128.32,
+          "rmse": 181.57,
+          "mape": 13.01
+        },
+        "improvement_pct": {
+          "mae": -29.28,
+          "rmse": -12.76
+        },
+        "uncertainty_residuals": {
+          "lower_10pct": -706.6,
+          "upper_90pct": 249.62
+        }
+      },
+      "15d": {
+        "model_path": "F:\\krishiment\\KRISHIMENT\\backend\\ml\\saved_models\\xgb_onion_kolhapur_15d.joblib",
+        "samples_train": 618,
+        "samples_val": 132,
+        "samples_test": 133,
+        "baseline": {
+          "name": "Naive Persistence (Price_t)",
+          "mae": 140.6,
+          "rmse": 196.78,
+          "mape": 13.75
+        },
+        "candidate": {
+          "name": "XGBoost Time-Series Regressor",
+          "mae": 171.46,
+          "rmse": 217.14,
+          "mape": 17.36
+        },
+        "improvement_pct": {
+          "mae": -21.95,
+          "rmse": -10.35
+        },
+        "uncertainty_residuals": {
+          "lower_10pct": -979.09,
+          "upper_90pct": 222.75
+        }
+      },
+      "30d": {
+        "model_path": "F:\\krishiment\\KRISHIMENT\\backend\\ml\\saved_models\\xgb_onion_kolhapur_30d.joblib",
+        "samples_train": 607,
+        "samples_val": 130,
+        "samples_test": 131,
+        "baseline": {
+          "name": "Naive Persistence (Price_t)",
+          "mae": 232.82,
+          "rmse": 320.9,
+          "mape": 23.54
+        },
+        "candidate": {
+          "name": "XGBoost Time-Series Regressor",
+          "mae": 255.84,
+          "rmse": 303.53,
+          "mape": 26.23
+        },
+        "improvement_pct": {
+          "mae": -9.89,
+          "rmse": 5.41
+        },
+        "uncertainty_residuals": {
+          "lower_10pct": -1827.22,
+          "upper_90pct": -294.28
+        }
+      }
+    }
+  },
+  "onion_nashik": {
+    "commodity": "Onion",
+    "market": "Nashik",
+    "date_range": {
+      "start": "2020-01-01",
+      "end": "2022-07-16",
+      "total_days": 928
+    },
+    "horizons": {
+      "7d": {
+        "model_path": "F:\\krishiment\\KRISHIMENT\\backend\\ml\\saved_models\\xgb_onion_nashik_7d.joblib",
+        "samples_train": 623,
+        "samples_val": 133,
+        "samples_test": 135,
+        "baseline": {
+          "name": "Naive Persistence (Price_t)",
+          "mae": 59.26,
+          "rmse": 154.92,
+          "mape": 6.35
+        },
+        "candidate": {
+          "name": "XGBoost Time-Series Regressor",
+          "mae": 89.4,
+          "rmse": 139.34,
+          "mape": 10.27
+        },
+        "improvement_pct": {
+          "mae": -50.87,
+          "rmse": 10.06
+        },
+        "uncertainty_residuals": {
+          "lower_10pct": -815.78,
+          "upper_90pct": 7.66
+        }
+      },
+      "15d": {
+        "model_path": "F:\\krishiment\\KRISHIMENT\\backend\\ml\\saved_models\\xgb_onion_nashik_15d.joblib",
+        "samples_train": 618,
+        "samples_val": 132,
+        "samples_test": 133,
+        "baseline": {
+          "name": "Naive Persistence (Price_t)",
+          "mae": 117.29,
+          "rmse": 251.84,
+          "mape": 13.48
+        },
+        "candidate": {
+          "name": "XGBoost Time-Series Regressor",
+          "mae": 87.15,
+          "rmse": 151.14,
+          "mape": 10.18
+        },
+        "improvement_pct": {
+          "mae": 25.7,
+          "rmse": 39.99
+        },
+        "uncertainty_residuals": {
+          "lower_10pct": -1571.32,
+          "upper_90pct": -37.77
+        }
+      },
+      "30d": {
+        "model_path": "F:\\krishiment\\KRISHIMENT\\backend\\ml\\saved_models\\xgb_onion_nashik_30d.joblib",
+        "samples_train": 607,
+        "samples_val": 130,
+        "samples_test": 131,
+        "baseline": {
+          "name": "Naive Persistence (Price_t)",
+          "mae": 221.76,
+          "rmse": 393.68,
+          "mape": 27.17
+        },
+        "candidate": {
+          "name": "XGBoost Time-Series Regressor",
+          "mae": 214.59,
+          "rmse": 285.81,
+          "mape": 24.5
+        },
+        "improvement_pct": {
+          "mae": 3.23,
+          "rmse": 27.4
+        },
+        "uncertainty_residuals": {
+          "lower_10pct": -2398.62,
+          "upper_90pct": -451.15
+        }
+      }
+    }
+  },
+  "onion_manmad": {
+    "commodity": "Onion",
+    "market": "Manmad",
+    "date_range": {
+      "start": "2020-01-01",
+      "end": "2022-07-26",
+      "total_days": 938
+    },
+    "horizons": {
+      "7d": {
+        "model_path": "F:\\krishiment\\KRISHIMENT\\backend\\ml\\saved_models\\xgb_onion_manmad_7d.joblib",
+        "samples_train": 630,
+        "samples_val": 135,
+        "samples_test": 136,
+        "baseline": {
+          "name": "Naive Persistence (Price_t)",
+          "mae": 117.79,
+          "rmse": 167.35,
+          "mape": 13.64
+        },
+        "candidate": {
+          "name": "XGBoost Time-Series Regressor",
+          "mae": 158.56,
+          "rmse": 190.25,
+          "mape": 18.02
+        },
+        "improvement_pct": {
+          "mae": -34.61,
+          "rmse": -13.69
+        },
+        "uncertainty_residuals": {
+          "lower_10pct": -653.99,
+          "upper_90pct": 241.9
+        }
+      },
+      "15d": {
+        "model_path": "F:\\krishiment\\KRISHIMENT\\backend\\ml\\saved_models\\xgb_onion_manmad_15d.joblib",
+        "samples_train": 625,
+        "samples_val": 133,
+        "samples_test": 135,
+        "baseline": {
+          "name": "Naive Persistence (Price_t)",
+          "mae": 200.0,
+          "rmse": 290.83,
+          "mape": 23.23
+        },
+        "candidate": {
+          "name": "XGBoost Time-Series Regressor",
+          "mae": 168.66,
+          "rmse": 237.32,
+          "mape": 19.03
+        },
+        "improvement_pct": {
+          "mae": 15.67,
+          "rmse": 18.4
+        },
+        "uncertainty_residuals": {
+          "lower_10pct": -1350.65,
+          "upper_90pct": 91.18
+        }
+      },
+      "30d": {
+        "model_path": "F:\\krishiment\\KRISHIMENT\\backend\\ml\\saved_models\\xgb_onion_manmad_30d.joblib",
+        "samples_train": 614,
+        "samples_val": 131,
+        "samples_test": 133,
+        "baseline": {
+          "name": "Naive Persistence (Price_t)",
+          "mae": 370.38,
+          "rmse": 575.06,
+          "mape": 46.39
+        },
+        "candidate": {
+          "name": "XGBoost Time-Series Regressor",
+          "mae": 230.0,
+          "rmse": 264.66,
+          "mape": 28.18
+        },
+        "improvement_pct": {
+          "mae": 37.9,
+          "rmse": 53.98
+        },
+        "uncertainty_residuals": {
+          "lower_10pct": -1992.28,
+          "upper_90pct": -168.0
+        }
+      }
+    }
+  },
+  "soybean_ahmednagar": {
+    "commodity": "Soybean",
+    "market": "Ahmednagar",
+    "date_range": {
+      "start": "2014-11-01",
+      "end": "2016-11-01",
+      "total_days": 732
+    },
+    "horizons": {
+      "7d": {
+        "model_path": "F:\\krishiment\\KRISHIMENT\\backend\\ml\\saved_models\\xgb_soybean_ahmednagar_7d.joblib",
+        "samples_train": 486,
+        "samples_val": 104,
+        "samples_test": 105,
+        "baseline": {
+          "name": "Naive Persistence (Price_t)",
+          "mae": 91.64,
+          "rmse": 328.62,
+          "mape": 3.58
+        },
+        "candidate": {
+          "name": "XGBoost Time-Series Regressor",
+          "mae": 592.83,
+          "rmse": 593.79,
+          "mape": 18.19
+        },
+        "improvement_pct": {
+          "mae": -546.93,
+          "rmse": -80.69
+        },
+        "uncertainty_residuals": {
+          "lower_10pct": 194.92,
+          "upper_90pct": 615.48
+        }
+      },
+      "15d": {
+        "model_path": "F:\\krishiment\\KRISHIMENT\\backend\\ml\\saved_models\\xgb_soybean_ahmednagar_15d.joblib",
+        "samples_train": 480,
+        "samples_val": 103,
+        "samples_test": 104,
+        "baseline": {
+          "name": "Naive Persistence (Price_t)",
+          "mae": 184.06,
+          "rmse": 466.86,
+          "mape": 7.19
+        },
+        "candidate": {
+          "name": "XGBoost Time-Series Regressor",
+          "mae": 618.04,
+          "rmse": 622.16,
+          "mape": 19.18
+        },
+        "improvement_pct": {
+          "mae": -235.78,
+          "rmse": -33.26
+        },
+        "uncertainty_residuals": {
+          "lower_10pct": 18.08,
+          "upper_90pct": 611.17
+        }
+      },
+      "30d": {
+        "model_path": "F:\\krishiment\\KRISHIMENT\\backend\\ml\\saved_models\\xgb_soybean_ahmednagar_30d.joblib",
+        "samples_train": 470,
+        "samples_val": 100,
+        "samples_test": 102,
+        "baseline": {
+          "name": "Naive Persistence (Price_t)",
+          "mae": 362.67,
+          "rmse": 656.11,
+          "mape": 14.17
+        },
+        "candidate": {
+          "name": "XGBoost Time-Series Regressor",
+          "mae": 624.11,
+          "rmse": 639.21,
+          "mape": 19.86
+        },
+        "improvement_pct": {
+          "mae": -72.09,
+          "rmse": 2.58
+        },
+        "uncertainty_residuals": {
+          "lower_10pct": 7.29,
+          "upper_90pct": 538.19
+        }
+      }
+    }
+  },
+  "wheat_ahmednagar": {
+    "commodity": "Wheat",
+    "market": "Ahmednagar",
+    "date_range": {
+      "start": "2014-11-01",
+      "end": "2016-10-01",
+      "total_days": 701
+    },
+    "horizons": {
+      "7d": {
+        "model_path": "F:\\krishiment\\KRISHIMENT\\backend\\ml\\saved_models\\xgb_wheat_ahmednagar_7d.joblib",
+        "samples_train": 464,
+        "samples_val": 99,
+        "samples_test": 101,
+        "baseline": {
+          "name": "Naive Persistence (Price_t)",
+          "mae": 24.11,
+          "rmse": 71.65,
+          "mape": 1.33
+        },
+        "candidate": {
+          "name": "XGBoost Time-Series Regressor",
+          "mae": 126.11,
+          "rmse": 164.94,
+          "mape": 6.28
+        },
+        "improvement_pct": {
+          "mae": -423.09,
+          "rmse": -130.19
+        },
+        "uncertainty_residuals": {
+          "lower_10pct": 11.42,
+          "upper_90pct": 1056.17
+        }
+      },
+      "15d": {
+        "model_path": "F:\\krishiment\\KRISHIMENT\\backend\\ml\\saved_models\\xgb_wheat_ahmednagar_15d.joblib",
+        "samples_train": 459,
+        "samples_val": 98,
+        "samples_test": 99,
+        "baseline": {
+          "name": "Naive Persistence (Price_t)",
+          "mae": 48.43,
+          "rmse": 102.07,
+          "mape": 2.66
+        },
+        "candidate": {
+          "name": "XGBoost Time-Series Regressor",
+          "mae": 167.16,
+          "rmse": 206.58,
+          "mape": 8.4
+        },
+        "improvement_pct": {
+          "mae": -245.14,
+          "rmse": -102.38
+        },
+        "uncertainty_residuals": {
+          "lower_10pct": -1.01,
+          "upper_90pct": 956.76
+        }
+      },
+      "30d": {
+        "model_path": "F:\\krishiment\\KRISHIMENT\\backend\\ml\\saved_models\\xgb_wheat_ahmednagar_30d.joblib",
+        "samples_train": 448,
+        "samples_val": 96,
+        "samples_test": 97,
+        "baseline": {
+          "name": "Naive Persistence (Price_t)",
+          "mae": 133.38,
+          "rmse": 224.52,
+          "mape": 7.08
+        },
+        "candidate": {
+          "name": "XGBoost Time-Series Regressor",
+          "mae": 99.33,
+          "rmse": 124.57,
+          "mape": 4.98
+        },
+        "improvement_pct": {
+          "mae": 25.53,
+          "rmse": 44.52
+        },
+        "uncertainty_residuals": {
+          "lower_10pct": 178.38,
+          "upper_90pct": 1012.9
+        }
+      }
+    }
+  },
+  "tomato_pune": {
+    "commodity": "Tomato",
+    "market": "Pune",
+    "date_range": {
+      "start": "2014-09-01",
+      "end": "2016-11-01",
+      "total_days": 793
+    },
+    "horizons": {
+      "7d": {
+        "model_path": "F:\\krishiment\\KRISHIMENT\\backend\\ml\\saved_models\\xgb_tomato_pune_7d.joblib",
+        "samples_train": 529,
+        "samples_val": 113,
+        "samples_test": 114,
+        "baseline": {
+          "name": "Naive Persistence (Price_t)",
+          "mae": 186.81,
+          "rmse": 545.68,
+          "mape": 23.46
+        },
+        "candidate": {
+          "name": "XGBoost Time-Series Regressor",
+          "mae": 441.03,
+          "rmse": 568.17,
+          "mape": 40.93
+        },
+        "improvement_pct": {
+          "mae": -136.09,
+          "rmse": -4.12
+        },
+        "uncertainty_residuals": {
+          "lower_10pct": -145.68,
+          "upper_90pct": 2739.46
+        }
+      },
+      "15d": {
+        "model_path": "F:\\krishiment\\KRISHIMENT\\backend\\ml\\saved_models\\xgb_tomato_pune_15d.joblib",
+        "samples_train": 523,
+        "samples_val": 112,
+        "samples_test": 113,
+        "baseline": {
+          "name": "Naive Persistence (Price_t)",
+          "mae": 443.43,
+          "rmse": 841.56,
+          "mape": 49.38
+        },
+        "candidate": {
+          "name": "XGBoost Time-Series Regressor",
+          "mae": 486.07,
+          "rmse": 605.69,
+          "mape": 44.67
+        },
+        "improvement_pct": {
+          "mae": -9.61,
+          "rmse": 28.03
+        },
+        "uncertainty_residuals": {
+          "lower_10pct": -143.92,
+          "upper_90pct": 3038.88
+        }
+      },
+      "30d": {
+        "model_path": "F:\\krishiment\\KRISHIMENT\\backend\\ml\\saved_models\\xgb_tomato_pune_30d.joblib",
+        "samples_train": 513,
+        "samples_val": 109,
+        "samples_test": 111,
+        "baseline": {
+          "name": "Naive Persistence (Price_t)",
+          "mae": 984.9,
+          "rmse": 1256.05,
+          "mape": 100.55
+        },
+        "candidate": {
+          "name": "XGBoost Time-Series Regressor",
+          "mae": 551.2,
+          "rmse": 713.24,
+          "mape": 48.77
+        },
+        "improvement_pct": {
+          "mae": 44.03,
+          "rmse": 43.22
+        },
+        "uncertainty_residuals": {
+          "lower_10pct": -130.24,
+          "upper_90pct": 2797.18
+        }
+      }
+    }
+  }
+}

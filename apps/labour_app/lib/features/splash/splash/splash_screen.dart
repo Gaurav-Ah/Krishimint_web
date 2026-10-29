@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'package:labour_app/core/theme/app_colors.dart';
 import 'package:labour_app/core/theme/app_text_styles.dart';
+import 'package:labour_app/core/services/storage_service.dart';
 
 /// The initial splash screen shown when the Labour App launches.
 ///
 /// Displays the app branding for a fixed duration, then navigates
-/// to the Language screen.
+/// to Dashboard if a stored token exists, or to Login otherwise.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -44,12 +45,28 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _navigateNext() async {
+    // Keep the splash visible for the full animation duration.
     await Future.delayed(const Duration(milliseconds: 2200));
     if (!mounted) return;
 
-    // NOTE: Replace '/language' with the actual route name defined
-    // in router.dart if it differs.
-    Navigator.of(context).pushReplacementNamed('/language');
+    // 1. Check for a stored access token.
+    final token = await StorageService.getAccessToken();
+    if (!mounted) return;
+
+    if (token != null && token.isNotEmpty) {
+      Navigator.of(context).pushReplacementNamed('/dashboard');
+      return;
+    }
+
+    // 2. Check if intro was already completed.
+    final introDone = await StorageService.isIntroCompleted();
+    if (!mounted) return;
+
+    if (introDone) {
+      Navigator.of(context).pushReplacementNamed('/login');
+    } else {
+      Navigator.of(context).pushReplacementNamed('/intro');
+    }
   }
 
   @override

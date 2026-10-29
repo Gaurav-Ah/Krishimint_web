@@ -22,29 +22,53 @@ class DashboardModel {
   });
 
   factory DashboardModel.fromJson(Map<String, dynamic> json) {
-    return DashboardModel(
-      labourName: json['labourName'] ?? '',
-      profilePhotoUrl: json['profilePhotoUrl'],
-      todayEarnings: (json['todayEarnings'] ?? 0).toDouble(),
-      nearbyJobsCount: json['nearbyJobsCount'] ?? 0,
-      hasActiveJob: json['hasActiveJob'] ?? false,
-      activeJobTitle: json['activeJobTitle'],
-      activeJobId: json['activeJobId'],
-      unreadNotificationsCount: json['unreadNotificationsCount'] ?? 0,
-      rating: (json['rating'] ?? 0).toDouble(),
+    // Backend response shape:
+    // {
+    //   "stats": { "active_jobs": int, "completed_jobs": int, "workers": int },
+    //   "recent_jobs": [...],
+    //   "nearby_labour": [...]
+    // }
+    //
+    // The backend dashboard is currently farmer-centric. Fields like
+    // labourName, todayEarnings, nearbyJobsCount, rating, and
+    // unreadNotificationsCount are not returned. Safe neutral defaults
+    // are used — no values are fabricated from unrelated fields.
+    return const DashboardModel(
+      // Not returned by backend yet.
+      labourName: '',
+
+      profilePhotoUrl: null,
+
+      // Not returned by backend yet.
+      todayEarnings: 0,
+
+      // Not returned by backend yet — do not proxy from active_jobs.
+      nearbyJobsCount: 0,
+
+      // Not returned by backend yet.
+      hasActiveJob: false,
+
+      activeJobTitle: null,
+      activeJobId: null,
+
+      // Not returned by backend yet.
+      unreadNotificationsCount: 0,
+
+      // Not returned by backend yet.
+      rating: 0,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'labourName': labourName,
-      'profilePhotoUrl': profilePhotoUrl,
-      'todayEarnings': todayEarnings,
-      'nearbyJobsCount': nearbyJobsCount,
-      'hasActiveJob': hasActiveJob,
-      'activeJobTitle': activeJobTitle,
-      'activeJobId': activeJobId,
-      'unreadNotificationsCount': unreadNotificationsCount,
+      'labour_name': labourName,
+      'profile_photo': profilePhotoUrl,
+      'today_earnings': todayEarnings,
+      'nearby_jobs_count': nearbyJobsCount,
+      'has_active_job': hasActiveJob,
+      'active_job_title': activeJobTitle,
+      'active_job_id': activeJobId,
+      'unread_notifications': unreadNotificationsCount,
       'rating': rating,
     };
   }

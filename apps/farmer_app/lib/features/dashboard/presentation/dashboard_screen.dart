@@ -17,19 +17,32 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   int _currentIndex = 0;
-
-  static const List<Widget> _screens = [
-  HomeScreen(),
-  JobsScreen(),
-  PostJobScreen(),
-  ChatScreen(),
-  ProfileScreen(),
-];
+  int _jobsRefreshKey = 0;
 
   void _onNavTap(int index) {
     setState(() {
       _currentIndex = index;
+      if (index == 1) {
+        _jobsRefreshKey++; // Force fresh fetch of jobs
+      }
     });
+  }
+
+  List<Widget> _buildScreens() {
+    return [
+      const HomeScreen(),
+      JobsScreen(key: ValueKey('jobs_tab_$_jobsRefreshKey')),
+      PostJobScreen(
+        onJobSubmitted: () {
+          setState(() {
+            _jobsRefreshKey++;
+            _currentIndex = 1; // Switch to My Jobs tab and refresh
+          });
+        },
+      ),
+      const ChatScreen(),
+      const ProfileScreen(),
+    ];
   }
 
   @override
@@ -38,20 +51,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
       backgroundColor: AppColors.background,
       appBar: _currentIndex == 0
           ? DashboardAppBar(
-              userName: 'Anil',
+              userName: 'Ganesh',
               location: 'Nashik, Maharashtra',
               onNotificationTap: () {},
-              onProfileTap: () => _onNavTap(3),
+              onProfileTap: () => _onNavTap(4),
             )
           : null,
       body: SafeArea(
         top: _currentIndex != 0,
-        child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
-            child: IndexedStack(
-                index: _currentIndex,
-                children: _screens,
-            ),
+        child: IndexedStack(
+          index: _currentIndex,
+          children: _buildScreens(),
         ),
       ),
       bottomNavigationBar: BottomNavBar(
