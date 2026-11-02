@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/hire_labour_card.dart';
 import '../services/labour_service.dart';
+import '../../worker_map/worker_map_screen.dart';
 
 class HireLabourScreen extends StatefulWidget {
   const HireLabourScreen({super.key});
@@ -64,6 +65,20 @@ class _HireLabourScreenState extends State<HireLabourScreen> {
       appBar: AppBar(
         title: const Text("Hire Labour"),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.map_rounded),
+            tooltip: 'View on Map',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const WorkerMapScreen(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),

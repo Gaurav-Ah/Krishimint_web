@@ -1,0 +1,82 @@
+{
+  "_notice": "PLACEHOLDER DATA - FOR TESTING AND UI DEMONSTRATION ONLY",
+  "schemes": [
+    {
+      "id": "scheme_placeholder_01",
+      "title": "[PLACEHOLDER DATA] Agricultural Equipment Support Scheme",
+      "category": "Equipment & Machinery",
+      "short_description": "[PLACEHOLDER DATA] Sample financial and technical assistance placeholder for modern farm implements.",
+      "eligibility": "[PLACEHOLDER DATA] Open to registered landholding farmers with valid identification.",
+      "benefits": "[PLACEHOLDER DATA] Up to 40% placeholder subsidy support on approved tractor and harvesting tools.",
+      "documents_required": [
+        "[PLACEHOLDER DATA] Land record / 7-12 extract",
+        "[PLACEHOLDER DATA] Aadhaar card copy",
+        "[PLACEHOLDER DATA] Active bank passbook"
+      ],
+      "application_deadline": "2026-12-31",
+      "is_featured": true,
+      "badge": "Subsidized"
+    },
+    {
+      "id": "scheme_placeholder_02",
+      "title": "[PLACEHOLDER DATA] Micro-Irrigation & Drip Incentive",
+      "category": "Irrigation",
+      "short_description": "[PLACEHOLDER DATA] Placeholder incentive framework for water-saving drip and sprinkler installations.",
+      "eligibility": "[PLACEHOLDER DATA] All small and marginal farmers with verified water source.",
+      "benefits": "[PLACEHOLDER DATA] Standard placeholder capital subsidy for drip irrigation kits.",
+      "documents_required": [
+        "[PLACEHOLDER DATA] Water source certificate",
+        "[PLACEHOLDER DATA] Land ownership document",
+        "[PLACEHOLDER DATA] Bank account details"
+      ],
+      "application_deadline": "2026-11-15",
+      "is_featured": true,
+      "badge": "High Priority"
+    },
+    {
+      "id": "scheme_placeholder_03",
+      "title": "[PLACEHOLDER DATA] Quality Seeds & Crop Nutrition Grant",
+      "category": "Inputs & Seeds",
+      "short_description": "[PLACEHOLDER DATA] Sample input support program for certified high-yield seed varieties.",
+      "eligibility": "[PLACEHOLDER DATA] Farmers cultivating certified seasonal crops.",
+      "benefits": "[PLACEHOLDER DATA] Direct input discount on certified seed bags.",
+      "documents_required": [
+        "[PLACEHOLDER DATA] Sowing declaration",
+        "[PLACEHOLDER DATA] Aadhaar card"
+      ],
+      "application_deadline": "2026-10-30",
+      "is_featured": false,
+      "badge": "Seasonal"
+    },
+    {
+      "id": "scheme_placeholder_04",
+      "title": "[PLACEHOLDER DATA] Organic Farming & Soil Health Mission",
+      "category": "Soil & Organic",
+      "short_description": "[PLACEHOLDER DATA] Placeholder capacity-building program for soil testing and bio-fertilizer usage.",
+      "eligibility": "[PLACEHOLDER DATA] Farmers transitioning to organic practices.",
+      "benefits": "[PLACEHOLDER DATA] Free soil health card and bio-input kit voucher.",
+      "documents_required": [
+        "[PLACEHOLDER DATA] Farm soil sample submission",
+        "[PLACEHOLDER DATA] Farmer ID"
+      ],
+      "application_deadline": "2027-01-31",
+      "is_featured": true,
+      "badge": "Soil Health"
+    },
+    {
+      "id": "scheme_placeholder_05",
+      "title": "[PLACEHOLDER DATA] Farm Labour Welfare & Skill Development",
+      "category": "Labour Welfare",
+      "short_description": "[PLACEHOLDER DATA] Educational and safety equipment support initiative for farm workers.",
+      "eligibility": "[PLACEHOLDER DATA] Registered agricultural workers and labourers.",
+      "benefits": "[PLACEHOLDER DATA] Safety gear kit and certified machinery operation training.",
+      "documents_required": [
+        "[PLACEHOLDER DATA] Worker ID card",
+        "[PLACEHOLDER DATA] Aadhaar verification"
+      ],
+      "application_deadline": "2026-12-15",
+      "is_featured": false,
+      "badge": "Welfare"
+    }
+  ]
+}

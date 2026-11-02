@@ -40,24 +40,37 @@ class JobModel {
 
   factory JobModel.fromJson(Map<String, dynamic> json) {
     return JobModel(
-      id: json["id"],
-      jobImage: json["job_image"],
-      title: json["title"],
-      description: json["description"],
-      category: json["category"],
-      location: json["location"] ?? "",
-      latitude: json["latitude"]?.toDouble(),
-      longitude: json["longitude"]?.toDouble(),
-      salary: json["salary"].toString(),
-      workersRequired: json["workers_required"],
-      workersHired: json["workers_hired"],
-      startDate: json["start_date"],
-      endDate: json["end_date"],
-      status: json["status"],
-      createdAt: json["created_at"],
-      updatedAt: json["updated_at"],
-      createdBy: json["created_by"],
-
+      id: json["id"]?.toString() ?? "",
+      jobImage: json["job_image"]?.toString(),
+      title: json["title"]?.toString() ?? "",
+      description: json["description"]?.toString() ?? "",
+      category: json["category"]?.toString() ?? "",
+      location: json["location"]?.toString() ?? "",
+      latitude: json["latitude"] == null
+          ? null
+          : (json["latitude"] is num
+              ? (json["latitude"] as num).toDouble()
+              : double.tryParse(json["latitude"].toString())),
+      longitude: json["longitude"] == null
+          ? null
+          : (json["longitude"] is num
+              ? (json["longitude"] as num).toDouble()
+              : double.tryParse(json["longitude"].toString())),
+      salary: json["salary"]?.toString() ?? "0",
+      workersRequired: json["workers_required"] is int
+          ? json["workers_required"]
+          : (int.tryParse(json["workers_required"]?.toString() ?? "") ?? 1),
+      workersHired: json["workers_hired"] is int
+          ? json["workers_hired"]
+          : (int.tryParse(json["workers_hired"]?.toString() ?? "") ?? 0),
+      startDate: json["start_date"]?.toString() ?? "",
+      endDate: json["end_date"]?.toString() ?? "",
+      status: json["status"]?.toString() ?? "OPEN",
+      createdAt: json["created_at"]?.toString() ?? "",
+      updatedAt: json["updated_at"]?.toString() ?? "",
+      createdBy: json["created_by"] is int
+          ? json["created_by"]
+          : (int.tryParse(json["created_by"]?.toString() ?? "") ?? 0),
     );
   }
 

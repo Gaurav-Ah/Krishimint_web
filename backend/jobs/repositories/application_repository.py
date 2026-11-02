@@ -28,3 +28,16 @@ class ApplicationRepository:
     def save(application):
         application.save()
         return application
+
+    @staticmethod
+    def get_applications_by_labour(user):
+        return (
+            JobApplication.objects
+            .select_related(
+                "job",
+                "job__created_by",
+                "labour",
+            )
+            .filter(labour=user)
+            .order_by("-applied_at")
+        )

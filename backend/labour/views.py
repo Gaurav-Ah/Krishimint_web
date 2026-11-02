@@ -121,10 +121,21 @@ class NearbyLabourAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        try:
+            lat = float(request.GET.get("lat"))
+            lng = float(request.GET.get("lng"))
+            radius = float(request.GET.get("radius", 10))
+        except (TypeError, ValueError):
+            return APIResponse.error(
+                message="Missing or invalid query parameters: 'lat', 'lng', and optional 'radius' must be numbers"
+            )
 
-        lat = float(request.GET.get("lat"))
-        lng = float(request.GET.get("lng"))
-        radius = float(request.GET.get("radius", 10))
+        if not (-90.0 <= lat <= 90.0 and -180.0 <= lng <= 180.0):
+            return APIResponse.error(
+                message="Coordinates out of valid range (latitude: -90..90, longitude: -180..180)"
+            )
+
+        radius = max(1.0, min(100.0, radius))
 
         nearby = NearbyLabourService.nearby(
             lat,
@@ -133,29 +144,29 @@ class NearbyLabourAPIView(APIView):
         )
 
         data = []
-
         for item in nearby:
-
             serializer = LabourSerializer(item["labour"])
-
             labour_data = serializer.data
             labour_data["distance"] = item["distance"]
-
             data.append(labour_data)
 
         return APIResponse.success(
             message="Nearby labour fetched successfully",
             data=data,
         )
+
+
 class UpdateLocationAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        serializer = UpdateLocationSerializer(
-            data=request.data
-        )
+        serializer = UpdateLocationSerializer(data=request.data)
 
-        serializer.is_valid(raise_exception=True)
+        if not serializer.is_valid():
+            return APIResponse.error(
+                message="Validation Error",
+                errors=serializer.errors,
+            )
 
         LabourService.update_location(
             request.user,
@@ -164,7 +175,7 @@ class UpdateLocationAPIView(APIView):
             serializer.validated_data["is_online"],
         )
 
-        return Response({
-            "success": True,
-            "message": "Location Updated"
-        })
+        return APIResponse.success(
+            message="Location Updated",
+            data=serializer.data,
+        )

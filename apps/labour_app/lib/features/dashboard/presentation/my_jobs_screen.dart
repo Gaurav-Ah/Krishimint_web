@@ -19,6 +19,7 @@ class _MyJobsScreenState extends State<MyJobsScreen> {
     super.initState();
 
     Future.microtask(() {
+      if (!mounted) return;
       context.read<JobProvider>().fetchJobs();
     });
   }

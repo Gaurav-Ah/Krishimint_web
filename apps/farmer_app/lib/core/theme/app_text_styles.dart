@@ -3,63 +3,98 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
-/// Centralized typography used across the application.
+/// Centralized premium typography for KRISHIMENT Farmer App.
 class AppTextStyles {
   AppTextStyles._();
 
-  static final TextStyle displayLarge = GoogleFonts.poppins(
+  static TextStyle get brandTitle => GoogleFonts.outfit(
     fontSize: 32,
-    fontWeight: FontWeight.bold,
+    fontWeight: FontWeight.w800,
+    letterSpacing: 1.5,
     color: AppColors.textPrimary,
   );
 
-  static final TextStyle heading1 = GoogleFonts.poppins(
-    fontSize: 28,
-    fontWeight: FontWeight.bold,
-    color: AppColors.textPrimary,
-  );
-
-  static final TextStyle heading2 = GoogleFonts.poppins(
-    fontSize: 22,
-    fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
-  );
-
-  static final TextStyle heading3 = GoogleFonts.poppins(
-    fontSize: 18,
-    fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
-  );
-
-  static final TextStyle bodyLarge = GoogleFonts.poppins(
-    fontSize: 16,
-    fontWeight: FontWeight.w500,
-    color: AppColors.textPrimary,
-  );
-
-  static final TextStyle bodyMedium = GoogleFonts.poppins(
+  static TextStyle get brandTagline => GoogleFonts.plusJakartaSans(
     fontSize: 14,
-    fontWeight: FontWeight.normal,
-    color: AppColors.textPrimary,
-  );
-  static TextStyle get bodyText1 => bodyLarge;
-  static TextStyle get bodyText2 => bodyMedium;
-
-  static final TextStyle bodySmall = GoogleFonts.poppins(
-    fontSize: 12,
-    fontWeight: FontWeight.normal,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 0.4,
     color: AppColors.textSecondary,
   );
 
-  static final TextStyle button = GoogleFonts.poppins(
-    fontSize: 16,
-    fontWeight: FontWeight.w600,
-    color: Colors.white,
+  static TextStyle get displayLarge => GoogleFonts.outfit(
+    fontSize: 34,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -0.5,
+    color: AppColors.textPrimary,
+    height: 1.2,
   );
 
-  static final TextStyle caption = GoogleFonts.poppins(
+  static TextStyle get heading1 => GoogleFonts.outfit(
+    fontSize: 26,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textPrimary,
+    letterSpacing: -0.3,
+  );
+
+  static TextStyle get heading2 => GoogleFonts.outfit(
+    fontSize: 21,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle get heading3 => GoogleFonts.plusJakartaSans(
+    fontSize: 17,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle get bodyLarge => GoogleFonts.plusJakartaSans(
+    fontSize: 15,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textPrimary,
+    height: 1.45,
+  );
+
+  static TextStyle get bodyMedium => GoogleFonts.plusJakartaSans(
+    fontSize: 13.5,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textPrimary,
+    height: 1.4,
+  );
+
+  static TextStyle get bodySmall => GoogleFonts.plusJakartaSans(
     fontSize: 12,
     fontWeight: FontWeight.w400,
     color: AppColors.textSecondary,
   );
+
+  static TextStyle get button => GoogleFonts.plusJakartaSans(
+    fontSize: 15.5,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.3,
+    color: Colors.white,
+  );
+
+  static TextStyle get caption => GoogleFonts.plusJakartaSans(
+    fontSize: 11.5,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textSecondary,
+  );
+
+  static TextStyle get quoteStyle => GoogleFonts.playfairDisplay(
+    fontSize: 15,
+    fontStyle: FontStyle.italic,
+    fontWeight: FontWeight.w500,
+    color: AppColors.primaryDark,
+    letterSpacing: 0.3,
+  );
+
+  static TextStyle get stepNumber => GoogleFonts.outfit(
+    fontSize: 32,
+    fontWeight: FontWeight.w800,
+    color: AppColors.primary,
+  );
+
+  static TextStyle get bodyText1 => bodyLarge;
+  static TextStyle get bodyText2 => bodyMedium;
 }

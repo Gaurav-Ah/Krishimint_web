@@ -10,6 +10,10 @@ class JobService:
 
     @staticmethod
     def list_jobs(user):
+        # Labour users browse all open jobs posted by any farmer.
+        # Farmers see only their own posted jobs.
+        if user.role == "labour":
+            return JobRepository.get_all_open_jobs()
         return JobRepository.get_jobs_by_user(user)
 
     @staticmethod

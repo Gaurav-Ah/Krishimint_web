@@ -1,9 +1,40 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../../../core/services/auth_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
+
+  Future<void> _handleLogout(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Logout', style: TextStyle(fontWeight: FontWeight.bold)),
+        content: const Text('Are you sure you want to logout?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Logout', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && context.mounted) {
+      final authService = AuthService();
+      await authService.logout();
+      if (context.mounted) {
+        context.go('/login');
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,13 +78,13 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   GestureDetector(
                     onTap: () {
-                      // TODO: Change profile picture
+                      // Change profile picture
                     },
                     child: CircleAvatar(
                       radius: 34,
                       backgroundColor:
                           AppColors.primary.withValues(alpha: 0.1),
-                      child: Icon(
+                      child: const Icon(
                         Icons.person,
                         color: AppColors.primary,
                         size: 36,
@@ -104,8 +135,8 @@ class ProfileScreen extends StatelessWidget {
 
             const SizedBox(height: 12),
 
-            _ProfileMenu(
-              items: const [
+            const _ProfileMenu(
+              items: [
                 _ProfileMenuItem(
                   icon: Icons.edit_rounded,
                   label: 'Edit Profile',
@@ -143,20 +174,20 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 12),
 
             _ProfileMenu(
-              items: const [
-                _ProfileMenuItem(
+              items: [
+                const _ProfileMenuItem(
                   icon: Icons.help_outline_rounded,
                   label: 'Help Center',
                 ),
-                _ProfileMenuItem(
+                const _ProfileMenuItem(
                   icon: Icons.privacy_tip_outlined,
                   label: 'Privacy Policy',
                 ),
-                _ProfileMenuItem(
+                const _ProfileMenuItem(
                   icon: Icons.description_outlined,
                   label: 'Terms & Conditions',
                 ),
-                _ProfileMenuItem(
+                const _ProfileMenuItem(
                   icon: Icons.info_outline,
                   label: 'About App',
                 ),
@@ -164,6 +195,7 @@ class ProfileScreen extends StatelessWidget {
                   icon: Icons.logout_rounded,
                   label: 'Logout',
                   isDestructive: true,
+                  onTap: () => _handleLogout(context),
                 ),
               ],
             ),
@@ -180,11 +212,13 @@ class _ProfileMenuItem {
   final IconData icon;
   final String label;
   final bool isDestructive;
+  final VoidCallback? onTap;
 
   const _ProfileMenuItem({
     required this.icon,
     required this.label,
     this.isDestructive = false,
+    this.onTap,
   });
 }
 
@@ -217,6 +251,7 @@ class _ProfileMenu extends StatelessWidget {
           return Column(
             children: [
               ListTile(
+                onTap: item.onTap,
                 leading: Icon(
                   item.icon,
                   color: item.isDestructive

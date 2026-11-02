@@ -1,20 +1,20 @@
-from unittest import result
-
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_exempt
 from rest_framework import status
 from rest_framework.views import APIView
+from rest_framework.permissions import IsAuthenticated
 
 from core.responses.api_response import APIResponse
-from rest_framework.permissions import IsAuthenticated
-from accounts.serializers.auth_serializer import UserSerializer
-
-from accounts.serializers.auth_serializer import RegisterSerializer
 from accounts.services.auth_service import AuthService
 from accounts.serializers.auth_serializer import (
     RegisterSerializer,
     SendOTPSerializer,
     VerifyOTPSerializer,
+    UserSerializer,
 )
 
+
+@method_decorator(csrf_exempt, name='dispatch')
 class RegisterAPIView(APIView):
 
     def post(self, request):
@@ -40,6 +40,8 @@ class RegisterAPIView(APIView):
             status_code=status.HTTP_201_CREATED,
         )
 
+
+@method_decorator(csrf_exempt, name='dispatch')
 class SendOTPAPIView(APIView):
 
     def post(self, request):
@@ -60,6 +62,8 @@ class SendOTPAPIView(APIView):
             message="OTP sent successfully"
         )
     
+
+@method_decorator(csrf_exempt, name='dispatch')
 class VerifyOTPAPIView(APIView):
 
     def post(self, request):

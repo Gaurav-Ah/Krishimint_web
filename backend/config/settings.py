@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     "core",
     "rest_framework_simplejwt.token_blacklist",
     "dashboard",
+    "market",
 ]
 
 MIDDLEWARE = [
@@ -156,6 +157,15 @@ REST_FRAMEWORK = {
 # CORS
 
 CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_CREDENTIALS = True
+
+# CSRF Trusted Origins for Flutter Web and local testing
+CSRF_TRUSTED_ORIGINS = [
+    "http://127.0.0.1",
+    "http://localhost",
+    "http://127.0.0.1:8000",
+    "http://localhost:8000",
+]
 
 # Media
 

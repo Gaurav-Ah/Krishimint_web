@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+// import 'package:farmer_app/features/worker_map/worker_map_screen.dart'; // Removed unused import
 import '../models/job_model.dart';
 import '../services/job_service.dart';
 import 'post_job_screen.dart';
@@ -266,6 +267,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                         ),
                     ),
                     onPressed: () async {
+                        final navigator = Navigator.of(context);
                         final updated = await Navigator.push<bool>(
                             context,
                             MaterialPageRoute(
@@ -275,10 +277,8 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                             ),
                         );
 
-                        if (!mounted) return;
-
                         if (updated == true) {
-                          Navigator.pop(context, true);
+                          navigator.pop(true);
                         }
                      },
                  ),

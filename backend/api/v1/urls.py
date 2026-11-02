@@ -19,4 +19,8 @@ urlpatterns = [
         "notifications/",
         include("notifications.urls"),
     ),
+    path(
+        "market/",
+        include("market.urls"),
+    ),
 ]

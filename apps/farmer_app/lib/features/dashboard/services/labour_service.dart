@@ -23,4 +23,26 @@ class LabourService {
       ),
     );
   }
+
+  Future<Response> getNearbyLabour({
+    required double lat,
+    required double lng,
+    int radius = 10,
+  }) async {
+    final token = await _authService.getAccessToken();
+
+    return await _client.get(
+      ApiConstants.nearbyLabour,
+      queryParameters: {
+        "lat": lat.toString(),
+        "lng": lng.toString(),
+        "radius": radius.toString(),
+      },
+      options: Options(
+        headers: {
+          "Authorization": "Bearer $token",
+        },
+      ),
+    );
+  }
 }

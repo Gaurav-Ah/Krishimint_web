@@ -1,83 +1,59 @@
 import 'package:dio/dio.dart';
 
-import 'api_constants.dart';
+import 'dio_provider.dart';
 
 class ApiClient {
-  late final Dio _dio;
-
-  ApiClient() {
-    _dio = Dio(
-      BaseOptions(
-        baseUrl: ApiConstants.baseUrl,
-        connectTimeout: const Duration(seconds: 20),
-        receiveTimeout: const Duration(seconds: 20),
-        sendTimeout: const Duration(seconds: 20),
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-      ),
-    );
-
-    _dio.interceptors.add(
-      LogInterceptor(
-        requestBody: true,
-        responseBody: true,
-      ),
-    );
-  }
-
-  Dio get dio => _dio;
+  final Dio _dio = DioProvider.dio;
 
   Future<Response> get(
-    String path, {
+    String endpoint, {
     Map<String, dynamic>? queryParameters,
+    Options? options,
   }) async {
     return await _dio.get(
-      path,
+      endpoint,
       queryParameters: queryParameters,
+      options: options,
     );
   }
 
   Future<Response> post(
-    String path, {
+    String endpoint, {
     dynamic data,
     Map<String, dynamic>? queryParameters,
+    Options? options,
   }) async {
     return await _dio.post(
-      path,
+      endpoint,
       data: data,
       queryParameters: queryParameters,
+      options: options,
     );
   }
 
   Future<Response> put(
-    String path, {
+    String endpoint, {
     dynamic data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
   }) async {
     return await _dio.put(
-      path,
+      endpoint,
       data: data,
-    );
-  }
-
-  Future<Response> patch(
-    String path, {
-    dynamic data,
-  }) async {
-    return await _dio.patch(
-      path,
-      data: data,
+      queryParameters: queryParameters,
+      options: options,
     );
   }
 
   Future<Response> delete(
-    String path, {
-    dynamic data,
+    String endpoint, {
+    Map<String, dynamic>? queryParameters,
+    Options? options,
   }) async {
     return await _dio.delete(
-      path,
-      data: data,
+      endpoint,
+      queryParameters: queryParameters,
+      options: options,
     );
   }
 }

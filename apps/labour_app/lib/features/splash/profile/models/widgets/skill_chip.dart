@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_colors.dart';
-import '../../../../../core/theme/app_spacing.dart';
-import '../../../../../core/theme/app_text_styles.dart';
-import '../../../../../core/widgets/custom_textfield.dart';
-import '../../../../../core/widgets/primary_button.dart';
 import '../../../../../core/theme/app_radius.dart';
 
 /// A reusable chip representing a single skill.
