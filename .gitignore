@@ -75,3 +75,7 @@ apps/**/.idea
 
 backend/logs/
 *.log
+
+# Local database backup (contains application data)
+/database/finalyear_backup.sql
+/n8n/*.private.json

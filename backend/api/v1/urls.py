@@ -1,6 +1,8 @@
 from django.urls import path,include
+from voice.views import VoiceFormView
 
 urlpatterns = [
+    path('voice-form/', VoiceFormView.as_view()),
     path("auth/", include("accounts.urls")),
     path("jobs/", include("jobs.urls")),
     path(

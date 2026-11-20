@@ -1,47 +1,65 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import '../models/post_job_form_state.dart';
 
 class VoiceFormService {
-  static const String webhookUrl =
-      'https://gauravahire1.app.n8n.cloud/webhook-test/34fdcab7-1b93-4859-9475-1e033711ca1f';
+  static const String webhookUrl = String.fromEnvironment('VOICE_WEBHOOK_URL');
 
   final Dio _dio;
+  final String _endpoint;
+  bool _requestInFlight = false;
 
-  VoiceFormService({Dio? dio})
-      : _dio = dio ??
-            Dio(
-              BaseOptions(
-                connectTimeout: const Duration(seconds: 15),
-                receiveTimeout: const Duration(seconds: 25),
-                headers: {
-                  'Content-Type': 'application/json',
-                  'Accept': 'application/json',
-                },
-              ),
-            );
+  VoiceFormService({Dio? dio, String? endpoint})
+    : _endpoint = endpoint ?? webhookUrl,
+      _dio =
+          dio ??
+          Dio(
+            BaseOptions(
+              connectTimeout: const Duration(seconds: 15),
+              receiveTimeout: const Duration(seconds: 25),
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+              },
+            ),
+          );
 
   /// Sends speech transcript to n8n workflow and parses the extracted job fields
-  Future<Map<String, dynamic>> parseVoiceInput(String transcript) async {
+  Future<Map<String, dynamic>> parseVoiceInput(
+    String transcript, {
+    String locale = 'en_IN',
+    CancelToken? cancelToken,
+  }) async {
+    if (_requestInFlight) {
+      throw StateError('A voice request is already being processed.');
+    }
+    final text = transcript.trim();
+    if (text.isEmpty) throw ArgumentError('Please provide your job details.');
+    if (!const ['en_IN', 'mr_IN', 'hi_IN'].contains(locale)) {
+      throw ArgumentError('Unsupported voice language.');
+    }
+    final uri = Uri.tryParse(_endpoint);
+    if (uri == null || !uri.hasAuthority || uri.scheme != 'https') {
+      throw StateError(
+        'Voice service is not configured with an HTTPS endpoint.',
+      );
+    }
+    _requestInFlight = true;
     try {
       final payload = {
-        'transcript': transcript,
-        'text': transcript,
-        'message': transcript,
+        'transcript': text,
+        'text': text,
+        'message': text,
+        'language': locale.split('_').first,
         'source': 'farmer_app_voice',
         'timestamp': DateTime.now().toIso8601String(),
       };
 
-      debugPrint('Calling n8n voice webhook: $webhookUrl with payload: $payload');
-
       final response = await _dio.post(
-        webhookUrl,
+        _endpoint,
         data: payload,
+        cancelToken: cancelToken,
       );
-
-      debugPrint('n8n response status: ${response.statusCode}');
-      debugPrint('n8n response data: ${response.data}');
 
       if (response.data == null) {
         return {};
@@ -52,7 +70,7 @@ class VoiceFormService {
         try {
           data = jsonDecode(data);
         } catch (_) {
-          return {'raw': data};
+          throw const FormatException('Voice service returned invalid JSON.');
         }
       }
 
@@ -61,8 +79,14 @@ class VoiceFormService {
       }
 
       if (data is Map<String, dynamic>) {
+        if (data['success'] == false || data.containsKey('error')) {
+          throw const FormatException(
+            'Voice service could not process the answer.',
+          );
+        }
         // Handle n8n nested structures e.g. { "output": { ... } } or { "data": { ... } }
-        if (data.containsKey('output') && data['output'] is Map<String, dynamic>) {
+        if (data.containsKey('output') &&
+            data['output'] is Map<String, dynamic>) {
           return data['output'] as Map<String, dynamic>;
         }
         if (data.containsKey('data') && data['data'] is Map<String, dynamic>) {
@@ -72,12 +96,8 @@ class VoiceFormService {
       }
 
       return {};
-    } on DioException catch (e) {
-      debugPrint('DioException in n8n voice webhook: ${e.message}');
-      rethrow;
-    } catch (e) {
-      debugPrint('Error in VoiceFormService: $e');
-      rethrow;
+    } finally {
+      _requestInFlight = false;
     }
   }
 
@@ -86,7 +106,8 @@ class VoiceFormService {
   static bool applyExtractedData({
     required Map<String, dynamic> data,
     required PostJobFormState formState,
-    required Function(String title, String desc, String location) onControllersUpdated,
+    required Function(String title, String desc, String location)
+    onControllersUpdated,
   }) {
     if (data.isEmpty) return false;
 
@@ -100,7 +121,8 @@ class VoiceFormService {
     }
 
     // Category
-    final category = data['category'] ?? data['work_category'] ?? data['workType'];
+    final category =
+        data['category'] ?? data['work_category'] ?? data['workType'];
     if (category != null && category.toString().trim().isNotEmpty) {
       final catStr = category.toString().trim();
       // Match against supported categories
@@ -125,14 +147,19 @@ class VoiceFormService {
     }
 
     // Description
-    final desc = data['description'] ?? data['job_description'] ?? data['details'];
+    final desc =
+        data['description'] ?? data['job_description'] ?? data['details'];
     if (desc != null && desc.toString().trim().isNotEmpty) {
       formState.description = desc.toString().trim();
       updated = true;
     }
 
     // Location
-    final location = data['location'] ?? data['farm_location'] ?? data['address'] ?? data['city'];
+    final location =
+        data['location'] ??
+        data['farm_location'] ??
+        data['address'] ??
+        data['city'];
     if (location != null && location.toString().trim().isNotEmpty) {
       formState.location = location.toString().trim();
       updated = true;
@@ -142,12 +169,18 @@ class VoiceFormService {
     final lat = data['latitude'] ?? data['lat'];
     final lng = data['longitude'] ?? data['lng'] ?? data['lon'];
     if (lat != null && lng != null) {
-      formState.latitude = double.tryParse(lat.toString()) ?? formState.latitude;
-      formState.longitude = double.tryParse(lng.toString()) ?? formState.longitude;
+      formState.latitude =
+          double.tryParse(lat.toString()) ?? formState.latitude;
+      formState.longitude =
+          double.tryParse(lng.toString()) ?? formState.longitude;
     }
 
     // Workers Required
-    final workers = data['workers_required'] ?? data['workers'] ?? data['worker_count'] ?? data['number_of_workers'];
+    final workers =
+        data['workers_required'] ??
+        data['workers'] ??
+        data['worker_count'] ??
+        data['number_of_workers'];
     if (workers != null) {
       final w = int.tryParse(workers.toString());
       if (w != null && w > 0) {
@@ -157,9 +190,12 @@ class VoiceFormService {
     }
 
     // Salary / Wage
-    final wage = data['salary'] ?? data['wage'] ?? data['daily_wage'] ?? data['pay'];
+    final wage =
+        data['salary'] ?? data['wage'] ?? data['daily_wage'] ?? data['pay'];
     if (wage != null) {
-      final s = int.tryParse(wage.toString()) ?? double.tryParse(wage.toString())?.toInt();
+      final s =
+          int.tryParse(wage.toString()) ??
+          double.tryParse(wage.toString())?.toInt();
       if (s != null && s > 0) {
         formState.salary = s;
         updated = true;
@@ -167,7 +203,8 @@ class VoiceFormService {
     }
 
     // Start & End dates
-    final startDateStr = data['start_date'] ?? data['startDate'] ?? data['date'];
+    final startDateStr =
+        data['start_date'] ?? data['startDate'] ?? data['date'];
     if (startDateStr != null) {
       final parsed = DateTime.tryParse(startDateStr.toString());
       if (parsed != null) {
@@ -186,7 +223,11 @@ class VoiceFormService {
     }
 
     // Notify caller to update text controllers
-    onControllersUpdated(formState.title, formState.description, formState.location);
+    onControllersUpdated(
+      formState.title,
+      formState.description,
+      formState.location,
+    );
 
     return updated;
   }

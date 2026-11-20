@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt.token_blacklist",
     "dashboard",
     "market",
+    "voice",
 ]
 
 MIDDLEWARE = [
@@ -171,6 +172,10 @@ CSRF_TRUSTED_ORIGINS = [
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+# The token belongs in Django/n8n configuration, never in the mobile app.
+VOICE_N8N_URL = config('VOICE_N8N_URL', default='')
+VOICE_N8N_TOKEN = config('VOICE_N8N_TOKEN', default='')
 
 # Static
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -33,6 +34,7 @@ class _VoiceFillDialogState extends State<VoiceFillDialog>
   bool _isProcessingN8n = false;
   String? _errorMessage;
   String _selectedLocale = 'en_IN';
+  final CancelToken _cancelToken = CancelToken();
 
   late final AnimationController _pulseController;
   late final Animation<double> _pulseAnimation;
@@ -46,7 +48,9 @@ class _VoiceFillDialogState extends State<VoiceFillDialog>
   @override
   void initState() {
     super.initState();
-    _transcriptController = TextEditingController(text: widget.initialText ?? '');
+    _transcriptController = TextEditingController(
+      text: widget.initialText ?? '',
+    );
 
     _pulseController = AnimationController(
       vsync: this,
@@ -69,7 +73,8 @@ class _VoiceFillDialogState extends State<VoiceFillDialog>
             setState(() {
               _isListening = false;
               if (err.permanent) {
-                _errorMessage = 'Microphone permission or speech service unavailable.';
+                _errorMessage =
+                    'Microphone permission or speech service unavailable.';
               }
             });
           }
@@ -88,7 +93,8 @@ class _VoiceFillDialogState extends State<VoiceFillDialog>
         setState(() {
           _isSpeechInitialized = available;
           if (!available) {
-            _errorMessage = 'Voice recognition not supported in this browser/device. You can type or paste below.';
+            _errorMessage =
+                'Voice recognition not supported in this browser/device. You can type or paste below.';
           }
         });
       }
@@ -96,15 +102,18 @@ class _VoiceFillDialogState extends State<VoiceFillDialog>
       if (mounted) {
         setState(() {
           _isSpeechInitialized = false;
-          _errorMessage = 'Could not access speech service. You can type or paste below.';
+          _errorMessage =
+              'Could not access speech service. You can type or paste below.';
         });
       }
     }
   }
 
   Future<void> _toggleListening() async {
+    if (_isProcessingN8n) return;
     if (_isListening) {
       await _speech.stop();
+      if (!mounted) return;
       setState(() => _isListening = false);
       return;
     }
@@ -114,7 +123,11 @@ class _VoiceFillDialogState extends State<VoiceFillDialog>
       if (!mounted) return;
       if (!_isSpeechInitialized) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Speech input unavailable. Please type your requirements below.')),
+          const SnackBar(
+            content: Text(
+              'Speech input unavailable. Please type your requirements below.',
+            ),
+          ),
         );
         return;
       }
@@ -149,6 +162,7 @@ class _VoiceFillDialogState extends State<VoiceFillDialog>
   }
 
   Future<void> _sendToN8n() async {
+    if (_isProcessingN8n) return;
     final text = _transcriptController.text.trim();
     if (text.isEmpty) {
       setState(() {
@@ -157,24 +171,29 @@ class _VoiceFillDialogState extends State<VoiceFillDialog>
       return;
     }
 
-    if (_isListening) {
-      await _speech.stop();
-      setState(() => _isListening = false);
-    }
-
     setState(() {
       _isProcessingN8n = true;
       _errorMessage = null;
     });
 
     try {
-      final result = await _voiceService.parseVoiceInput(text);
+      if (_isListening) {
+        await _speech.stop();
+        if (!mounted) return;
+        setState(() => _isListening = false);
+      }
+      final result = await _voiceService.parseVoiceInput(
+        text,
+        locale: _selectedLocale,
+        cancelToken: _cancelToken,
+      );
       if (!mounted) return;
 
       if (result.isEmpty) {
         setState(() {
           _isProcessingN8n = false;
-          _errorMessage = 'Workflow completed but returned no structured data. Check your n8n workflow output format.';
+          _errorMessage =
+              'Workflow completed but returned no structured data. Check your n8n workflow output format.';
         });
         return;
       }
@@ -184,13 +203,16 @@ class _VoiceFillDialogState extends State<VoiceFillDialog>
       if (!mounted) return;
       setState(() {
         _isProcessingN8n = false;
-        _errorMessage = 'Error connecting to n8n webhook: ${e.toString()}';
+        _errorMessage = e is DioException
+            ? 'The voice service could not be reached. Your text is preserved. Please try again.'
+            : 'Could not process your voice details. Please check the service configuration or edit your text.';
       });
     }
   }
 
   @override
   void dispose() {
+    _cancelToken.cancel('Voice dialog closed');
     _speech.stop();
     _pulseController.dispose();
     _transcriptController.dispose();
@@ -272,7 +294,10 @@ class _VoiceFillDialogState extends State<VoiceFillDialog>
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Color(0xFF64748B)),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: Color(0xFF64748B),
+                  ),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
@@ -302,21 +327,33 @@ class _VoiceFillDialogState extends State<VoiceFillDialog>
                           child: ChoiceChip(
                             label: Text(loc['name']!),
                             selected: isSel,
-                            selectedColor: AppColors.primary.withValues(alpha: 0.18),
+                            selectedColor: AppColors.primary.withValues(
+                              alpha: 0.18,
+                            ),
                             backgroundColor: const Color(0xFFF1F5F9),
                             labelStyle: TextStyle(
-                              color: isSel ? AppColors.primaryDark : const Color(0xFF475569),
-                              fontWeight: isSel ? FontWeight.w700 : FontWeight.w500,
+                              color: isSel
+                                  ? AppColors.primaryDark
+                                  : const Color(0xFF475569),
+                              fontWeight: isSel
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
                               fontSize: 12,
                             ),
                             side: BorderSide(
-                              color: isSel ? AppColors.primary : const Color(0xFFE2E8F0),
+                              color: isSel
+                                  ? AppColors.primary
+                                  : const Color(0xFFE2E8F0),
                             ),
-                            onSelected: (val) {
-                              if (val) {
-                                setState(() => _selectedLocale = loc['code']!);
-                              }
-                            },
+                            onSelected: _isProcessingN8n || _isListening
+                                ? null
+                                : (val) {
+                                    if (val) {
+                                      setState(
+                                        () => _selectedLocale = loc['code']!,
+                                      );
+                                    }
+                                  },
                           ),
                         );
                       }).toList(),
@@ -343,15 +380,21 @@ class _VoiceFillDialogState extends State<VoiceFillDialog>
                           shape: BoxShape.circle,
                           gradient: LinearGradient(
                             colors: _isListening
-                                ? [const Color(0xFFDC2626), const Color(0xFFEF4444)]
+                                ? [
+                                    const Color(0xFFDC2626),
+                                    const Color(0xFFEF4444),
+                                  ]
                                 : [AppColors.primary, AppColors.primaryDark],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: (_isListening ? Colors.red : AppColors.primary)
-                                  .withValues(alpha: 0.35),
+                              color:
+                                  (_isListening
+                                          ? Colors.red
+                                          : AppColors.primary)
+                                      .withValues(alpha: 0.35),
                               blurRadius: _isListening ? 18 : 10,
                               spreadRadius: _isListening ? 4 : 1,
                             ),
@@ -375,7 +418,9 @@ class _VoiceFillDialogState extends State<VoiceFillDialog>
                     ? 'Listening... Tap to stop'
                     : 'Tap microphone and speak your job details',
                 style: TextStyle(
-                  color: _isListening ? const Color(0xFFDC2626) : const Color(0xFF475569),
+                  color: _isListening
+                      ? const Color(0xFFDC2626)
+                      : const Color(0xFF475569),
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
@@ -390,7 +435,9 @@ class _VoiceFillDialogState extends State<VoiceFillDialog>
                 color: const Color(0xFFF8FAFC),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: _isListening ? AppColors.primary : const Color(0xFFE2E8F0),
+                  color: _isListening
+                      ? AppColors.primary
+                      : const Color(0xFFE2E8F0),
                   width: _isListening ? 1.5 : 1.0,
                 ),
               ),
@@ -463,7 +510,11 @@ class _VoiceFillDialogState extends State<VoiceFillDialog>
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.error_outline_rounded, color: Color(0xFFDC2626), size: 18),
+                    const Icon(
+                      Icons.error_outline_rounded,
+                      color: Color(0xFFDC2626),
+                      size: 18,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -503,13 +554,18 @@ class _VoiceFillDialogState extends State<VoiceFillDialog>
                           height: 18,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
                           ),
                         ),
                         SizedBox(width: 10),
                         Text(
                           'Analyzing with n8n AI...',
-                          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                          ),
                         ),
                       ],
                     )
@@ -520,7 +576,10 @@ class _VoiceFillDialogState extends State<VoiceFillDialog>
                         SizedBox(width: 8),
                         Text(
                           'Auto-Fill Form with n8n',
-                          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14.5,
+                          ),
                         ),
                       ],
                     ),

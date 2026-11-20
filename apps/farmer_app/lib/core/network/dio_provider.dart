@@ -14,10 +14,12 @@ class DioProvider {
   )
     ..interceptors.add(
       LogInterceptor(
-        request: true,
-        requestBody: true,
-        responseBody: true,
-        error: true,
+        request: false,
+        requestHeader: false,
+        requestBody: false,
+        responseHeader: false,
+        responseBody: false,
+        error: false,
       ),
     );
 }
