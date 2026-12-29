@@ -93,15 +93,20 @@ DB_NAME = config("DB_NAME", default="").strip()
 
 if DATABASE_URL:
     parsed = urlparse(DATABASE_URL)
+    is_pg = parsed.scheme.startswith("postgres")
     DATABASES = {
         "default": {
-            "ENGINE": "django.db.backends.mysql",
+            "ENGINE": "django.db.backends.postgresql" if is_pg else "django.db.backends.mysql",
             "NAME": parsed.path.lstrip("/"),
             "USER": parsed.username or "",
             "PASSWORD": parsed.password or "",
             "HOST": parsed.hostname or "localhost",
-            "PORT": str(parsed.port or 3306),
-            "OPTIONS": {"ssl": {"ssl_mode": "REQUIRED"}} if "ssl-mode=REQUIRED" in DATABASE_URL or not DEBUG else {},
+            "PORT": str(parsed.port or (5432 if is_pg else 3306)),
+            "OPTIONS": (
+                {"sslmode": "require"}
+                if (is_pg and not DEBUG)
+                else ({"ssl": {"ssl_mode": "REQUIRED"}} if (not is_pg and ("ssl-mode=REQUIRED" in DATABASE_URL or not DEBUG)) else {})
+            ),
         }
     }
 elif DB_NAME:
