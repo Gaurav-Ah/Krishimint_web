@@ -57,12 +57,14 @@ class SendOTPAPIView(APIView):
                 errors=serializer.errors,
             )
 
-        AuthService.send_otp(
+        result = AuthService.send_otp(
             serializer.validated_data["phone_number"]
         )
 
+        payload = {"demo_otp": result["demo_otp"]} if isinstance(result, dict) and "demo_otp" in result else None
         return APIResponse.success(
-            message="OTP sent successfully"
+            message="OTP sent successfully",
+            data=payload,
         )
     
 

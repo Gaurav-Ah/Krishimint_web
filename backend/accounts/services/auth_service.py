@@ -17,11 +17,11 @@ class AuthService:
         return AuthRepository.create_user(validated_data)
 
     @staticmethod
-    def send_otp(phone_number: str) -> bool:
+    def send_otp(phone_number: str) -> dict:
         otp = generate_otp()
         AuthRepository.create_otp(phone_number=phone_number, otp=otp)
 
-        provider = getattr(settings, "OTP_PROVIDER", "console").lower()
+        provider = getattr(settings, "OTP_PROVIDER", "demo").lower()
 
         if provider == "fast2sms" and settings.FAST2SMS_API_KEY:
             try:
@@ -33,6 +33,7 @@ class AuthService:
                 )
             except Exception as exc:
                 logger.warning("Fast2SMS OTP delivery failed: %s", exc)
+            return {"sent": True}
         elif provider == "twilio" and settings.TWILIO_ACCOUNT_SID and settings.TWILIO_AUTH_TOKEN:
             try:
                 requests.post(
@@ -41,19 +42,22 @@ class AuthService:
                     data={
                         "From": settings.TWILIO_FROM_NUMBER,
                         "To": phone_number,
-                        "Body": f"Your KRISHIMENT verification code is {otp}.",
+                        "Body": f"Your KrishiMint verification code is {otp}.",
                     },
                     timeout=8,
                 )
             except Exception as exc:
                 logger.warning("Twilio OTP delivery failed: %s", exc)
+            return {"sent": True}
+        elif provider == "demo":
+            logger.info("DEMO OTP generated for %s", phone_number)
+            return {"sent": True, "demo_otp": otp}
         else:
             if settings.DEBUG:
                 logger.info("DEV OTP for %s: %s", phone_number, otp)
             else:
-                logger.info("OTP generated for %s via %s provider (configure fast2sms/twilio for SMS).", phone_number, provider)
-
-        return True
+                logger.info("OTP generated for %s via %s provider.", phone_number, provider)
+            return {"sent": True}
 
     @staticmethod
     def verify_otp(phone_number: str, otp: str, role: str = "farmer"):

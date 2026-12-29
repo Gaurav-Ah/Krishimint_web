@@ -12,6 +12,7 @@ export default function LoginPage() {
   const [role, setRole] = useState('farmer');
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
+  const [demoOtp, setDemoOtp] = useState('');
   const [step, setStep] = useState('phone'); // phone | otp
   const [loading, setLoading] = useState(false);
 
@@ -19,9 +20,14 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      await sendOtp(phone.trim());
+      const res = await sendOtp(phone.trim());
+      const code = res?.data?.demo_otp || '';
+      setDemoOtp(code);
       setStep('otp');
-      addToast('OTP sent! Check SMS or server console logs in demo mode.', 'success');
+      addToast(
+        code ? `Demo Mode — Your OTP is: ${code}` : 'OTP sent! Check your phone.',
+        'success'
+      );
     } catch (err) {
       addToast(err.message, 'error');
     } finally {
@@ -95,9 +101,24 @@ export default function LoginPage() {
           </form>
         ) : (
           <form onSubmit={handleVerifyOtp} className="space-y-4">
-            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
-              <strong>Demo / Console Mode:</strong> If SMS provider is set to <code>console</code>, check your Render/Django server logs for the 6-digit OTP.
-            </div>
+            {demoOtp ? (
+              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center justify-between gap-3">
+                <div>
+                  <strong>Demo Mode</strong> — Your OTP is: <span className="font-mono font-bold text-sm">{demoOtp}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOtp(demoOtp)}
+                  className="px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg font-semibold shrink-0"
+                >
+                  Auto-fill OTP
+                </button>
+              </div>
+            ) : (
+              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                Enter the 6-digit OTP sent to your phone.
+              </div>
+            )}
             <div>
               <label className="block text-sm font-medium text-stone-700 mb-1">Enter 6-Digit OTP</label>
               <div className="relative">
