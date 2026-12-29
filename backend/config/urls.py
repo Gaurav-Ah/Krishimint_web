@@ -15,8 +15,8 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.http import JsonResponse
-from django.urls import path, include
+from django.http import HttpResponse, JsonResponse
+from django.urls import path, include, re_path
 from django.conf import settings
 from django.conf.urls.static import static
 from rest_framework import permissions
@@ -26,7 +26,16 @@ from drf_yasg import openapi
 
 
 def health_check(_request):
-    return JsonResponse({"status": "ok", "service": "krishiment-backend"})
+    return JsonResponse({"status": "ok", "service": "krishimint-api"})
+
+
+def spa_index(_request):
+    index_path = getattr(settings, "FRONTEND_DIST_DIR", None)
+    if index_path:
+        index_file = index_path / "index.html"
+        if index_file.exists():
+            return HttpResponse(index_file.read_text(encoding="utf-8"), content_type="text/html")
+    return JsonResponse({"status": "ok", "message": "KrishiMint API running. Build frontend/ to serve UI."})
 
 schema_view = get_schema_view(
     openapi.Info(
@@ -58,4 +67,8 @@ urlpatterns += static(
     settings.MEDIA_URL,
     document_root=settings.MEDIA_ROOT,
 )
+
+urlpatterns += [
+    re_path(r"^(?!api/|admin/|swagger/|redoc/|static/|media/|health/).*$", spa_index, name="spa-index"),
+]
 
