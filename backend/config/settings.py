@@ -176,7 +176,7 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-FRONTEND_DIST_DIR = BASE_DIR.parent / "frontend" / "dist"
+FRONTEND_DIST_DIR = BASE_DIR / "static_frontend"
 if FRONTEND_DIST_DIR.exists():
     WHITENOISE_ROOT = FRONTEND_DIST_DIR
 STORAGES = {
