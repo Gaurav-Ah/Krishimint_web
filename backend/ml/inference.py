@@ -6,6 +6,7 @@ trend directions, and metric disclosures.
 
 import os
 import json
+import threading
 from datetime import datetime, timedelta
 from typing import Dict, Any, List, Optional
 import joblib
@@ -18,14 +19,37 @@ from .pipeline.feature_engineer import extract_latest_features
 SAVED_MODELS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "saved_models")
 METRICS_FILE = os.path.join(SAVED_MODELS_DIR, "evaluation_metrics.json")
 
+_CACHE_LOCK = threading.Lock()
+_MODEL_CACHE: Dict[str, Any] = {}
+_METRICS_CACHE: Optional[Dict[str, Any]] = None
+
+
 def load_metrics_store() -> Dict[str, Any]:
-    if os.path.exists(METRICS_FILE):
-        try:
-            with open(METRICS_FILE, "r") as f:
-                return json.load(f)
-        except Exception:
-            return {}
-    return {}
+    global _METRICS_CACHE
+    if _METRICS_CACHE is not None:
+        return _METRICS_CACHE
+    with _CACHE_LOCK:
+        if _METRICS_CACHE is not None:
+            return _METRICS_CACHE
+        if os.path.exists(METRICS_FILE):
+            try:
+                with open(METRICS_FILE, "r") as f:
+                    _METRICS_CACHE = json.load(f)
+                    return _METRICS_CACHE
+            except Exception:
+                _METRICS_CACHE = {}
+                return _METRICS_CACHE
+        _METRICS_CACHE = {}
+        return _METRICS_CACHE
+
+
+def load_cached_model(model_path: str) -> Any:
+    if model_path in _MODEL_CACHE:
+        return _MODEL_CACHE[model_path]
+    with _CACHE_LOCK:
+        if model_path not in _MODEL_CACHE:
+            _MODEL_CACHE[model_path] = joblib.load(model_path)
+        return _MODEL_CACHE[model_path]
 
 class CropPriceInferenceEngine:
     """Provides validated market price forecasts from trained artifacts."""
@@ -86,8 +110,8 @@ class CropPriceInferenceEngine:
         latest_price = round(float(latest_row["modal_price"]), 2)
         latest_date = pd.to_datetime(latest_row["date"])
 
-        # Extract latest features and predict
-        model = joblib.load(model_path)
+        # Extract latest features and predict using in-memory cached model
+        model = load_cached_model(model_path)
         feat_df = extract_latest_features(ts_df)
         raw_pred = float(model.predict(feat_df)[0])
         predicted_target_price = round(max(raw_pred, 100.0), 2)

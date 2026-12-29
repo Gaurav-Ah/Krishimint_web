@@ -56,6 +56,12 @@ urlpatterns = [
     path(
         "applications/<uuid:application_id>/accept/",
         AcceptApplicationAPIView.as_view(),
+        name="accept-application",
+    ),
+    path(
+        "applications/<uuid:application_id>/reject/",
+        RejectApplicationAPIView.as_view(),
+        name="reject-application",
     ),
 
     path(

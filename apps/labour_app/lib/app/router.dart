@@ -14,87 +14,57 @@ import '../features/dashboard/presentation/earnings_screen.dart';
 import '../features/dashboard/presentation/browse_jobs_screen.dart';
 import '../features/dashboard/presentation/schemes_screen.dart';
 import '../features/dashboard/presentation/profile_screen.dart';
+import '../features/dashboard/presentation/edit_profile_screen.dart';
+import '../features/dashboard/presentation/notifications_screen.dart';
+import '../features/payments/payment_details_screen.dart';
 
 class AppRouter {
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
       case '/':
-        return MaterialPageRoute(
-          builder: (_) => const SplashScreen(),
-        );
-
+        return MaterialPageRoute(builder: (_) => const SplashScreen());
       case '/intro':
-        return MaterialPageRoute(
-          builder: (_) => const IntroScreen(),
-        );
-
+        return MaterialPageRoute(builder: (_) => const IntroScreen());
       case '/language':
-        return MaterialPageRoute(
-          builder: (_) => const LanguageScreen(),
-        );
-
+        return MaterialPageRoute(builder: (_) => const LanguageScreen());
       case '/onboarding':
-        return MaterialPageRoute(
-          builder: (_) => const OnboardingScreen(),
-        );
-
+        return MaterialPageRoute(builder: (_) => const OnboardingScreen());
       case '/login':
-        return MaterialPageRoute(
-          builder: (_) => const LoginScreen(),
-        );
-
+        return MaterialPageRoute(builder: (_) => const LoginScreen());
       case '/otp':
-        // LoginScreen passes phone as a plain String via arguments.
         final phone = settings.arguments as String? ?? '';
-        return MaterialPageRoute(
-          builder: (_) => OtpScreen(phone: phone),
-        );
-
+        return MaterialPageRoute(builder: (_) => OtpScreen(phone: phone));
       case '/dashboard':
-        return MaterialPageRoute(
-          builder: (_) => const DashboardScreen(),
-        );
-
+        return MaterialPageRoute(builder: (_) => const DashboardScreen());
       case '/my-jobs':
-        return MaterialPageRoute(
-          builder: (_) => const MyJobsScreen(),
-        );
-
+        return MaterialPageRoute(builder: (_) => const MyJobsScreen());
       case '/job-details':
-        return MaterialPageRoute(
-          builder: (_) => const JobDetailsScreen(),
-          settings: settings,
-        );
-
+        return MaterialPageRoute(builder: (_) => const JobDetailsScreen(), settings: settings);
       case '/browse-jobs':
-        return MaterialPageRoute(
-          builder: (_) => const BrowseJobsScreen(),
-        );
-
+        return MaterialPageRoute(builder: (_) => const BrowseJobsScreen());
       case '/earnings':
-        return MaterialPageRoute(
-          builder: (_) => const EarningsScreen(),
-        );
-
+        return MaterialPageRoute(builder: (_) => const EarningsScreen());
       case '/schemes':
-        return MaterialPageRoute(
-          builder: (_) => const SchemesScreen(),
-        );
-
+        return MaterialPageRoute(builder: (_) => const SchemesScreen());
       case '/profile':
-        return MaterialPageRoute(
-          builder: (_) => const ProfileScreen(),
-        );
-
+        return MaterialPageRoute(builder: (_) => const ProfileScreen());
+      case '/edit-profile':
+      case '/skills':
+      case '/experience':
+      case '/availability':
+        return MaterialPageRoute(builder: (_) => const EditProfileScreen());
+      case '/notifications':
+        return MaterialPageRoute(builder: (_) => const NotificationsScreen());
+      case '/payment-details':
+        return MaterialPageRoute(builder: (_) => const PaymentDetailsScreen());
       case '/incoming-requests':
-        return MaterialPageRoute(
-          builder: (_) => const IncomingRequestsScreen(),
-        );
+      case '/chat-detail':
+        return MaterialPageRoute(builder: (_) => const IncomingRequestsScreen());
     }
-    // Fallback for undefined routes
     return MaterialPageRoute(
-      builder: (_) => const Scaffold(
-        body: Center(child: Text('Page Not Found')),
+      builder: (_) => Scaffold(
+        appBar: AppBar(title: const Text('KRISHIMENT')),
+        body: const Center(child: Text('Route not found')),
       ),
     );
   }

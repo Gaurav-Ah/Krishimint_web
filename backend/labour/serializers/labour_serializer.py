@@ -8,6 +8,7 @@ class LabourSerializer(serializers.ModelSerializer):
         fields = "__all__"
         read_only_fields = (
             "id",
+            "user",
             "rating",
             "total_jobs",
             "created_at",

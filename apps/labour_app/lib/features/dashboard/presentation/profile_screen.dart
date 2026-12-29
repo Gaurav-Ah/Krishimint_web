@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_constants.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
@@ -44,22 +46,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _loadProfile() async {
     setState(() => _isLoading = true);
 
-    // NOTE: Replace with actual ProfileProvider/LabourService call:
-    // final profile = await context.read<ProfileProvider>().fetchProfile();
-    await Future.delayed(const Duration(milliseconds: 700));
+    try {
+      final meRes = await ApiClient.get(ApiConstants.me).catchError((_) => <String, dynamic>{});
+      final meData = meRes['data'] as Map<String, dynamic>?;
+      final profileRes = await ApiClient.get(ApiConstants.labourProfile).catchError((_) => <String, dynamic>{});
+      final p = profileRes['data'] as Map<String, dynamic>?;
 
-    if (!mounted) return;
-    setState(() {
-      _name = 'Ramesh Kumar';
-      _phone = '+91 9876543210';
-      _photoUrl = null;
-      _rating = 4.6;
-      _dailyWage = 550;
-      _isAvailable = true;
-      _skills = ['Harvesting', 'Irrigation', 'Sowing', 'Loading'];
-      _experience = '5 years';
-      _isLoading = false;
-    });
+      if (!mounted) return;
+      setState(() {
+        _name = (p?['name'] ?? meData?['username'] ?? 'Worker').toString();
+        _phone = (meData?['phone_number'] ?? '').toString();
+        _photoUrl = p?['profile_image']?.toString();
+        _rating = (p?['rating'] as num?)?.toDouble() ?? 0.0;
+        _dailyWage = (p?['daily_wage'] as num?)?.toDouble() ?? 0.0;
+        _isAvailable = p?['is_available'] != false;
+        final rawSkills = p?['skills'];
+        _skills = rawSkills is List
+            ? rawSkills.map((e) => e.toString()).toList()
+            : <String>[];
+        final exp = p?['experience_years'];
+        _experience = exp != null ? '$exp years' : '—';
+        _isLoading = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   void _navigateTo(String route) {

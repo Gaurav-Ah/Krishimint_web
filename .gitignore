@@ -79,3 +79,14 @@ backend/logs/
 # Local database backup (contains application data)
 /database/finalyear_backup.sql
 /n8n/*.private.json
+
+.env
+backend/.env
+frontend/.env
+*.sqlite3
+*.db
+backend/.venv/
+frontend/node_modules/
+frontend/dist/
+backend/logs/
+__pycache__/

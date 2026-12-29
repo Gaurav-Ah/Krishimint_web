@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import 'api_constants.dart';
 
@@ -14,13 +15,13 @@ class DioProvider {
         "Content-Type": "application/json",
       },
     ),
-  )
-    ..interceptors.add(
-      LogInterceptor(
-        request: true,
-        requestBody: true,
-        responseBody: true,
-        error: true,
-      ),
-    );
+  )..interceptors.addAll([
+      if (kDebugMode)
+        LogInterceptor(
+          request: true,
+          requestBody: false,
+          responseBody: false,
+          error: true,
+        ),
+    ]);
 }

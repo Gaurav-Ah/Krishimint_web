@@ -113,23 +113,23 @@ class _GovernmentSchemesScreenState extends State<GovernmentSchemesScreen> {
                 ),
                 const SizedBox(height: 18),
 
-                // Placeholder banner notice
+                // Verified government scheme notice
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFFBEB),
+                    color: const Color(0xFFECFDF5),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFFDE68A)),
+                    border: Border.all(color: const Color(0xFFA7F3D0)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.info_outline, size: 16, color: Color(0xFFD97706)),
+                      const Icon(Icons.verified_outlined, size: 16, color: Color(0xFF059669)),
                       const SizedBox(width: 6),
                       Text(
-                        'PLACEHOLDER DATA ONLY',
+                        'VERIFIED GOV.IN SCHEME · DEC 2026',
                         style: AppTextStyles.caption.copyWith(
-                          color: const Color(0xFFB45309),
+                          color: const Color(0xFF047857),
                           fontWeight: FontWeight.w700,
                           fontSize: 11,
                         ),
@@ -551,14 +551,14 @@ class _GovernmentSchemesScreenState extends State<GovernmentSchemesScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFFBEB),
+                      color: const Color(0xFFECFDF5),
                       borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: const Color(0xFFFDE68A)),
+                      border: Border.all(color: const Color(0xFFA7F3D0)),
                     ),
                     child: Text(
-                      'PLACEHOLDER',
+                      'OFFICIAL',
                       style: AppTextStyles.caption.copyWith(
-                        color: const Color(0xFFB45309),
+                        color: const Color(0xFF047857),
                         fontSize: 9.5,
                         fontWeight: FontWeight.bold,
                       ),

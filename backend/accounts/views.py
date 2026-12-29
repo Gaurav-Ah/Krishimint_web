@@ -3,6 +3,7 @@ from django.views.decorators.csrf import csrf_exempt
 from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.throttling import ScopedRateThrottle
 
 from core.responses.api_response import APIResponse
 from accounts.services.auth_service import AuthService
@@ -43,6 +44,8 @@ class RegisterAPIView(APIView):
 
 @method_decorator(csrf_exempt, name='dispatch')
 class SendOTPAPIView(APIView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "otp"
 
     def post(self, request):
 
@@ -65,6 +68,8 @@ class SendOTPAPIView(APIView):
 
 @method_decorator(csrf_exempt, name='dispatch')
 class VerifyOTPAPIView(APIView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "otp"
 
     def post(self, request):
 
@@ -79,6 +84,7 @@ class VerifyOTPAPIView(APIView):
         result = AuthService.verify_otp(
             serializer.validated_data["phone_number"],
             serializer.validated_data["otp"],
+            role=serializer.validated_data.get("role", "farmer"),
         )
 
         if result is None:

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -15,127 +17,138 @@ class EditProfileScreen extends StatefulWidget {
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
-
-  final _nameController =
-      TextEditingController(text: "Ramesh Kumar");
-
-  final _phoneController =
-      TextEditingController(text: "9876543210");
-
-  final _wageController =
-      TextEditingController(text: "550");
-
+  final _nameController = TextEditingController();
+  final _wageController = TextEditingController();
+  final _skillsController = TextEditingController();
+  final _experienceController = TextEditingController();
+  bool _isAvailable = true;
+  bool _loading = true;
   bool _saving = false;
 
-  Future<void> _saveProfile() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    setState(() => _saving = true);
-
-    await Future.delayed(const Duration(seconds: 1));
-
-    if (!mounted) return;
-
-    setState(() => _saving = false);
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Profile Updated Successfully"),
-      ),
-    );
-
-    Navigator.pop(context);
+  @override
+  void initState() {
+    super.initState();
+    _loadProfile();
   }
 
   @override
   void dispose() {
     _nameController.dispose();
-    _phoneController.dispose();
     _wageController.dispose();
+    _skillsController.dispose();
+    _experienceController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadProfile() async {
+    try {
+      final res = await ApiClient.get(ApiConstants.labourProfile);
+      final data = res['data'] as Map<String, dynamic>?;
+      if (mounted && data != null) {
+        _nameController.text = (data['name'] ?? '').toString();
+        _wageController.text = (data['daily_wage'] ?? '').toString();
+        final skills = data['skills'];
+        if (skills is List) {
+          _skillsController.text = skills.join(', ');
+        } else if (skills is String) {
+          _skillsController.text = skills;
+        }
+        _experienceController.text = (data['experience_years'] ?? '').toString();
+        _isAvailable = data['is_available'] != false;
+      }
+    } catch (_) {
+      // keep defaults
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _saveProfile() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _saving = true);
+    try {
+      final skillsList = _skillsController.text
+          .split(',')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+
+      await ApiClient.put(ApiConstants.labourProfile, data: {
+        'name': _nameController.text.trim(),
+        'daily_wage': double.tryParse(_wageController.text.trim()) ?? 500,
+        'skills': skillsList,
+        'experience_years': int.tryParse(_experienceController.text.trim()) ?? 1,
+        'is_available': _isAvailable,
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Profile updated successfully')),
+        );
+        Navigator.of(context).pop(true);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to update profile: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(
-          "Edit Profile",
-          style: AppTextStyles.heading3,
-        ),
-      ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          children: [
-
-            Center(
-              child: Stack(
-                children: [
-                  const CircleAvatar(
-                    radius: 50,
-                    backgroundColor: AppColors.primary,
-                    child: Icon(
-                      Icons.person,
-                      color: Colors.white,
-                      size: 50,
+      appBar: AppBar(title: Text('Edit Worker Profile', style: AppTextStyles.heading3)),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    CustomTextField(
+                      controller: _nameController,
+                      label: 'Full Name',
+                      validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
                     ),
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: CircleAvatar(
-                      radius: 16,
-                      backgroundColor: Colors.white,
-                      child: Icon(
-                        Icons.camera_alt,
-                        color: AppColors.primary,
-                        size: 18,
-                      ),
+                    const SizedBox(height: AppSpacing.md),
+                    CustomTextField(
+                      controller: _wageController,
+                      label: 'Expected Daily Wage (₹)',
+                      keyboardType: TextInputType.number,
                     ),
-                  )
-                ],
+                    const SizedBox(height: AppSpacing.md),
+                    CustomTextField(
+                      controller: _experienceController,
+                      label: 'Experience (years)',
+                      keyboardType: TextInputType.number,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    CustomTextField(
+                      controller: _skillsController,
+                      label: 'Skills (comma-separated)',
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    SwitchListTile(
+                      value: _isAvailable,
+                      onChanged: (val) => setState(() => _isAvailable = val),
+                      title: const Text('Available for Work'),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    PrimaryButton(
+                      label: _saving ? 'Saving...' : 'Save Profile',
+                      onPressed: _saving ? null : _saveProfile,
+                    ),
+                  ],
+                ),
               ),
             ),
-
-            const SizedBox(height: 30),
-
-            CustomTextField(
-              controller: _nameController,
-              label: "Full Name",
-              prefixIcon: Icons.person_outline,
-            ),
-
-            const SizedBox(height: 16),
-
-            CustomTextField(
-              controller: _phoneController,
-              label: "Phone Number",
-              prefixIcon: Icons.phone_outlined,
-              keyboardType: TextInputType.phone,
-            ),
-
-            const SizedBox(height: 16),
-
-            CustomTextField(
-              controller: _wageController,
-              label: "Daily Wage",
-              prefixIcon: Icons.currency_rupee,
-              keyboardType: TextInputType.number,
-            ),
-
-            const SizedBox(height: 30),
-
-            PrimaryButton(
-              label: "Save Changes",
-              isLoading: _saving,
-              onPressed: _saveProfile,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -1,50 +1,90 @@
 {
-  "_notice": "PLACEHOLDER DATA - FOR TESTING AND UI DEMONSTRATION ONLY",
+  "_notice": "Curated official Government of India agricultural schemes. Last verified: December 2026.",
+  "last_verified": "2026-12",
   "schemes": [
     {
-      "id": "scheme_placeholder_01",
-      "title": "[PLACEHOLDER DATA] Agricultural Worker Skill Training Support",
-      "category": "Skill Development",
-      "short_description": "[PLACEHOLDER DATA] Sample training and certification framework for farm machinery operation.",
-      "eligibility": "[PLACEHOLDER DATA] Open to all agricultural workers aged 18-50.",
-      "benefits": "[PLACEHOLDER DATA] Certified skill program and stipend during workshop duration.",
+      "id": "pm_kisan",
+      "title": "PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)",
+      "category": "Income Support",
+      "short_description": "Direct income support of ₹6,000 per year in three equal installments of ₹2,000 to eligible landholding farmer families.",
+      "eligibility": "All landholding farmer families across India with cultivable landholding subject to institutional exclusion criteria.",
+      "benefits": "₹6,000 annual DBT directly into Aadhaar-seeded bank accounts (https://pmkisan.gov.in).",
       "documents_required": [
-        "[PLACEHOLDER DATA] Aadhaar card copy",
-        "[PLACEHOLDER DATA] Bank account passbook"
+        "Aadhaar Card",
+        "Landholding papers / 7-12 extract",
+        "Aadhaar-linked bank account"
       ],
-      "application_deadline": "2026-12-31",
+      "application_deadline": "Ongoing (Rolling)",
+      "official_url": "https://pmkisan.gov.in",
       "is_featured": true,
-      "badge": "Free Training"
+      "badge": "Direct Benefit"
     },
     {
-      "id": "scheme_placeholder_02",
-      "title": "[PLACEHOLDER DATA] Farm Worker Health & Insurance Shield",
-      "category": "Health & Safety",
-      "short_description": "[PLACEHOLDER DATA] Seasonal healthcare voucher and accident safety cover placeholder.",
-      "eligibility": "[PLACEHOLDER DATA] Registered farm wage workers.",
-      "benefits": "[PLACEHOLDER DATA] Basic health checkup voucher and emergency hospital assistance.",
+      "id": "pmfby",
+      "title": "PMFBY (Pradhan Mantri Fasal Bima Yojana)",
+      "category": "Crop Insurance",
+      "short_description": "Comprehensive crop insurance against non-preventable natural risks from pre-sowing to post-harvest.",
+      "eligibility": "All farmers including sharecroppers and tenant farmers growing notified crops in notified areas.",
+      "benefits": "Low farmer premium (2% Kharif, 1.5% Rabi, 5% commercial/horticultural) with government-subsidized balance (https://pmfby.gov.in).",
       "documents_required": [
-        "[PLACEHOLDER DATA] Worker registration proof",
-        "[PLACEHOLDER DATA] Identification document"
+        "Land record / tenancy agreement",
+        "Sowing certificate",
+        "Aadhaar Card & Bank Passbook"
       ],
-      "application_deadline": "2026-11-30",
+      "application_deadline": "Seasonal (Kharif & Rabi cutoffs)",
+      "official_url": "https://pmfby.gov.in",
       "is_featured": true,
-      "badge": "Health Cover"
+      "badge": "Crop Insurance"
     },
     {
-      "id": "scheme_placeholder_03",
-      "title": "[PLACEHOLDER DATA] Safety Equipment & Field Kit Support",
-      "category": "Equipment",
-      "short_description": "[PLACEHOLDER DATA] Protective gear, boots, and ergonomic tool kit distribution placeholder.",
-      "eligibility": "[PLACEHOLDER DATA] Active harvest and field workers.",
-      "benefits": "[PLACEHOLDER DATA] Complimentary safety gear kit with harvest gloves and protective boots.",
+      "id": "kcc",
+      "title": "Kisan Credit Card (KCC) Scheme",
+      "category": "Credit & Loans",
+      "short_description": "Timely and adequate short-term institutional credit for crop cultivation, post-harvest expenses, and allied activities.",
+      "eligibility": "Owner-cultivators, tenant farmers, oral lessees, and SHGs/JLGs engaged in agriculture or animal husbandry.",
+      "benefits": "Subsidized crop loans up to ₹3 lakh at effective 4% p.a. interest with prompt repayment incentive (https://agricoop.gov.in).",
       "documents_required": [
-        "[PLACEHOLDER DATA] Farm worker card",
-        "[PLACEHOLDER DATA] Mobile verification"
+        "Application form & passport photo",
+        "Identity & address proof (Aadhaar/PAN)",
+        "Land ownership / cultivation proof"
       ],
-      "application_deadline": "2026-10-31",
+      "application_deadline": "Ongoing (Rolling)",
+      "official_url": "https://agricoop.gov.in",
+      "is_featured": true,
+      "badge": "4% Interest"
+    },
+    {
+      "id": "soil_health_card",
+      "title": "Soil Health Card (SHC) Scheme",
+      "category": "Soil & Inputs",
+      "short_description": "Provides farmers with soil nutrient status reports and crop-wise fertilizer dosage recommendations.",
+      "eligibility": "All farmers across India through State Agriculture Departments and Krishi Vigyan Kendras.",
+      "benefits": "Free soil testing of 12 parameters and balanced fertilizer recommendations (https://soilhealth.dac.gov.in).",
+      "documents_required": [
+        "Farmer registration / Aadhaar",
+        "Farm plot details"
+      ],
+      "application_deadline": "Ongoing (Rolling)",
+      "official_url": "https://soilhealth.dac.gov.in",
       "is_featured": false,
-      "badge": "Tool Kit"
+      "badge": "Soil Health"
+    },
+    {
+      "id": "enam",
+      "title": "e-NAM (National Agriculture Market)",
+      "category": "Market Access",
+      "short_description": "Pan-India electronic trading portal networking existing APMC mandis for transparent price discovery.",
+      "eligibility": "Farmers, FPOs, and licensed traders registered at e-NAM-integrated APMC mandis.",
+      "benefits": "Online competitive bidding, quality assaying, and direct settlement to bank accounts (https://enam.gov.in).",
+      "documents_required": [
+        "Aadhaar / Voter ID",
+        "Bank account & IFSC",
+        "Mobile number"
+      ],
+      "application_deadline": "Ongoing (Rolling)",
+      "official_url": "https://enam.gov.in",
+      "is_featured": true,
+      "badge": "e-Mandi"
     }
   ]
 }

@@ -29,6 +29,7 @@ class SendOTPSerializer(serializers.Serializer):
 class VerifyOTPSerializer(serializers.Serializer):
     phone_number = serializers.CharField(max_length=15)
     otp = serializers.CharField(max_length=6)
+    role = serializers.ChoiceField(choices=["farmer", "labour"], required=False, default="farmer")
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:

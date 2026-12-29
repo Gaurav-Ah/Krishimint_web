@@ -1,23 +1,19 @@
+from django.db import models, transaction
 from django.shortcuts import get_object_or_404
-from rest_framework.permissions import IsAuthenticated
-from jobs.services.job_service import JobService
-from labour.services.nearby_service import NearbyLabourService
-from core.responses.api_response import APIResponse
+from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
 from core.responses.api_response import APIResponse
-from jobs.serializers.job_serializer import JobSerializer
-from jobs.services.job_service import JobService
-from jobs.permissions import IsJobOwner
 from jobs.models import WorkerRequest
-from jobs.serializers.job_serializer import WorkerRequestSerializer
-from labour.models import Labour
-from django.db import models
-
-from jobs.services.application_service import ApplicationService
+from jobs.permissions import IsJobOwner
 from jobs.serializers.application_serializer import JobApplicationSerializer
+from jobs.serializers.job_serializer import JobSerializer, WorkerRequestSerializer
 from jobs.serializers.my_application_serializer import MyApplicationSerializer
+from jobs.services.application_service import ApplicationService
+from jobs.services.job_service import JobService
+from labour.models import Labour
+from labour.services.nearby_service import NearbyLabourService
 
 
 
@@ -158,59 +154,43 @@ class JobApplicationsAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, job_id):
-
         job = JobService.get_job(job_id)
-
         if job is None:
-            return APIResponse.error(message="Job not found")
+            return APIResponse.error(message="Job not found", status_code=status.HTTP_404_NOT_FOUND)
+        if job.created_by != request.user:
+            return APIResponse.error(message="Not authorized to view applications for this job", status_code=status.HTTP_403_FORBIDDEN)
 
         applications = ApplicationService.get_applications(job)
-
-        serializer = JobApplicationSerializer(
-            applications,
-            many=True,
-        )
-
-        return APIResponse.success(
-            message="Applications fetched successfully",
-            data=serializer.data,
-        )
+        serializer = JobApplicationSerializer(applications, many=True)
+        return APIResponse.success(message="Applications fetched successfully", data=serializer.data)
 
 
 class AcceptApplicationAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, application_id):
-
         application = ApplicationService.get_application(application_id)
-
         if application is None:
-            return APIResponse.error(message="Application not found")
+            return APIResponse.error(message="Application not found", status_code=status.HTTP_404_NOT_FOUND)
+        if application.job.created_by != request.user:
+            return APIResponse.error(message="Not authorized to accept this application", status_code=status.HTTP_403_FORBIDDEN)
 
         application = ApplicationService.accept(application)
-
-        return APIResponse.success(
-            message="Application accepted",
-            data=JobApplicationSerializer(application).data,
-        )
+        return APIResponse.success(message="Application accepted", data=JobApplicationSerializer(application).data)
 
 
 class RejectApplicationAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, application_id):
-
         application = ApplicationService.get_application(application_id)
-
         if application is None:
-            return APIResponse.error(message="Application not found")
+            return APIResponse.error(message="Application not found", status_code=status.HTTP_404_NOT_FOUND)
+        if application.job.created_by != request.user:
+            return APIResponse.error(message="Not authorized to reject this application", status_code=status.HTTP_403_FORBIDDEN)
 
         application = ApplicationService.reject(application)
-
-        return APIResponse.success(
-            message="Application rejected",
-            data=JobApplicationSerializer(application).data,
-        )
+        return APIResponse.success(message="Application rejected", data=JobApplicationSerializer(application).data)
 
 
 class MyApplicationsAPIView(APIView):
@@ -355,13 +335,17 @@ class AcceptWorkerRequestAPIView(APIView):
             return APIResponse.error(message="Labour profile not found")
         if wr.labour != labour_profile:
             return APIResponse.error(message="Not authorized to accept this request")
-        if wr.status != WorkerRequest.Status.PENDING:
-            return APIResponse.error(message="Cannot accept a non‑pending request")
-        wr.status = WorkerRequest.Status.ACCEPTED
-        wr.save()
-        job = wr.job
-        job.workers_hired = models.F('workers_hired') + 1
-        job.save(update_fields=['workers_hired'])
+        with transaction.atomic():
+            wr = WorkerRequest.objects.select_for_update().get(id=request_id)
+            if wr.status != WorkerRequest.Status.PENDING:
+                return APIResponse.error(message="Cannot accept a non-pending request")
+            job = wr.job.__class__.objects.select_for_update().get(id=wr.job_id)
+            if job.workers_hired >= job.workers_required:
+                return APIResponse.error(message="Job already has all required workers")
+            wr.status = WorkerRequest.Status.ACCEPTED
+            wr.save(update_fields=["status"])
+            job.workers_hired = models.F("workers_hired") + 1
+            job.save(update_fields=["workers_hired"])
         serializer = WorkerRequestSerializer(wr)
         return APIResponse.success(message="Request accepted", data=serializer.data)
 
